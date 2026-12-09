@@ -11,7 +11,19 @@ Pare o aplicativo e faça backup do banco SGSI. No diretório do projeto:
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-As senhas (15–128 caracteres) são solicitadas sem eco. Não use senhas reais de outras contas; não passe senhas por argumento. Não existem contas padrão ou registro público. Banco separado `data/auth.db` (ou GRC_AUTH_DB_PATH). O CLI roda apenas sob controle do operador local. Revogar conta: `python manage_users.py disable leitor-local`. Contas duplicadas são rejeitadas; recuperação/rotação de senha e gestão online não fazem parte deste incremento. Proteja arquivos e backups com ACL do SO; em Windows, revise permissões NTFS. Não apague o banco para resolver falhas de login sem backup.
+As senhas (15–128 caracteres) são solicitadas sem eco. Não use senhas reais de outras contas; não passe senhas por argumento. Não existem contas padrão ou registro público. Banco separado `data/auth.db` (ou GRC_AUTH_DB_PATH). O CLI roda apenas sob controle do operador local. Revogar conta: `python manage_users.py disable leitor-local`. Contas duplicadas são rejeitadas. Redefinição offline disponível; recuperação autônoma e gestão online permanecem fora do escopo. Proteja arquivos e backups com ACL do SO; em Windows, revise permissões NTFS. Não apague o banco para resolver falhas de login sem backup.
+
+## Redefinir senhas (operador local)
+
+Pare o Streamlit (Ctrl+C), faça backup protegido do banco de autenticação e execute na pasta do projeto:
+
+```powershell
+.\.venv\Scripts\python.exe manage_users.py reset-password admin-local
+.\.venv\Scripts\python.exe manage_users.py reset-password analista-local
+.\.venv\Scripts\python.exe manage_users.py reset-password leitor-local
+```
+
+Use o nome real de cada conta. Informe e confirme uma nova senha exclusiva de 15–128 caracteres, sem eco. A operação exige acesso ao ambiente local confiável, não a senha anterior. Gera novo salt e hash, revoga todas as sessões daquela conta e registra PASSWORD_RESET_OFFLINE em uma transação. Preserva papel, estado de habilitação e dados do SGSI. Contas desabilitadas não são reativadas. Não exclua auth.db nem grc.db; não envie senhas ou backups ao GitHub. A restrição global de tentativas de login continua válida.
 
 ## RBAC
 

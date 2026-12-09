@@ -3,6 +3,7 @@
 ## 0.5.0 — em desenvolvimento
 - Threat Modeling STRIDE, registro de ameaças e requisitos de segurança.
 - Autenticação local, provisionamento CLI, sessões revogáveis e RBAC no Gateway.
+- Redefinição offline de senhas com novo salt, revogação transacional de sessões, evento de segurança e três testes adicionais.
 - Migração idempotente de autoria do histórico e eventos de segurança.
 - Configuração loopback, testes negativos e guia de homologação. Sem exposição remota.
 

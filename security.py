@@ -76,6 +76,19 @@ class AuthStore:
             db.execute("INSERT INTO users(username,role,salt,digest) VALUES (?,?,?,?)",(username,role,salt,digest))
             self._event(db,username,"ACCOUNT_CREATED_OFFLINE",time.time())
 
+    def reset_password(self,username,password):
+        """Offline operator reset; preserve role and enabled flag, revoke sessions."""
+        if not isinstance(password,str) or not 15<=len(password)<=128:
+            raise ValueError("Senha deve ter entre 15 e 128 caracteres.")
+        salt=secrets.token_bytes(16)
+        digest=_derive(password,salt)
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("UPDATE users SET salt=?,digest=? WHERE username=?",(salt,digest,username)).rowcount!=1:
+                raise ValueError("Conta inexistente.")
+            db.execute("DELETE FROM sessions WHERE username=?",(username,))
+            self._event(db,username,"PASSWORD_RESET_OFFLINE",time.time())
+
     def disable_user(self,username):
         with self.connect() as db:
             if db.execute("UPDATE users SET enabled=0 WHERE username=?",(username,)).rowcount!=1:

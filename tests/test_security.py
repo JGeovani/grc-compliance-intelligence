@@ -107,3 +107,33 @@ class SecurityTests(unittest.TestCase):
             self.store.require(self.token("viewer"),"unknown")
         with self.assertRaises(ValueError):
             self.store.add_user("bad","superuser","local-test-password-123")
+
+    def test_reset_revokes_sessions_and_preserves_role(self):
+        for role in security.ROLES:
+            token=self.token(role)
+            with self.store.connect() as db:
+                old=db.execute("SELECT salt,digest FROM users WHERE username=?",(role,)).fetchone()
+            self.store.reset_password(role,"new-test-password-456")
+            with self.assertRaises(security.AccessDenied):
+                self.store.principal(token)
+            self.assertIsNone(self.token(role))
+            new=self.store.login(role,"new-test-password-456")
+            self.assertEqual(self.store.principal(new)["role"],role)
+            with self.store.connect() as db:
+                row=db.execute("SELECT salt,digest FROM users WHERE username=?",(role,)).fetchone()
+                self.assertNotEqual(row["salt"],old["salt"])
+                self.assertNotEqual(row["digest"],old["digest"])
+                self.assertEqual(db.execute("SELECT count(*) FROM security_events WHERE actor=? AND event='PASSWORD_RESET_OFFLINE'",(role,)).fetchone()[0],1)
+
+    def test_reset_does_not_enable_disabled_account(self):
+        self.store.disable_user("viewer")
+        self.store.reset_password("viewer","new-test-password-456")
+        self.assertIsNone(self.store.login("viewer","new-test-password-456"))
+
+    def test_reset_invalid_or_missing_leaves_account_unchanged(self):
+        token=self.token("admin")
+        with self.assertRaises(ValueError):
+            self.store.reset_password("admin","short")
+        with self.assertRaises(ValueError):
+            self.store.reset_password("nonexistent","new-test-password-456")
+        self.assertEqual(self.store.principal(token)["role"],"admin")
