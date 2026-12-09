@@ -28,3 +28,13 @@ class AppTests(unittest.TestCase):
             with self.subTest(module=module):
                 self.at.sidebar.radio[0].set_value(module).run()
                 self.assertFalse(self.at.exception)
+
+    def test_iso_coverage_workspace(self):
+        self.at.run()
+        self.at.sidebar.radio[0].set_value("Cobertura ISO").run()
+        self.assertFalse(self.at.exception)
+        self.assertEqual(len(self.at.metric),3)
+        self.assertEqual(self.at.metric[0].value,"12/93")
+        self.at.radio[1 if len(self.at.radio)>1 else 0].set_value("Cláusulas 4–10").run()
+        self.assertFalse(self.at.exception)
+        self.assertEqual(self.at.metric[2].value,"0/30")
