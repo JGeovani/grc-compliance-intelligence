@@ -5,13 +5,14 @@ import streamlit as st
 import core
 import reporting
 import iso_catalog
+import ai_ui
 
 st.set_page_config(page_title='GRC Compliance Intelligence',page_icon='🛡️',layout='wide')
 core.init(core.DB)
 st.title('GRC Compliance Intelligence')
 st.caption('ISO/IEC 27001:2022 • SGSI simulado • Portfólio de Geovani dos Santos')
 st.sidebar.warning('Ambiente didático. Não inserir dados reais ou confidenciais.')
-sections={'Dashboard':None,'Controles e SoA':'controls','Checklist de requisitos':'requirements','Cobertura ISO':None,'Matriz de riscos':'risks','Documentos e políticas':'documents','Evidências':'evidence','Planos de ação':'actions','Conscientização':'awareness','Inteligência e alertas':None,'Histórico e exportação':None}
+sections={'Dashboard':None,'Controles e SoA':'controls','Checklist de requisitos':'requirements','Cobertura ISO':None,'Matriz de riscos':'risks','Documentos e políticas':'documents','Evidências':'evidence','Planos de ação':'actions','Conscientização':'awareness','Inteligência e alertas':None,'Assistente de GRC':None,'Histórico e exportação':None}
 page=st.sidebar.radio('Módulos',list(sections))
 s=core.snapshot(core.DB); today=date.today().isoformat()
 labels={'id':'ID','theme':'Categoria','description':'Descrição','applicable':'Aplicável','justification':'Justificativa','implemented':'Implementado','assessment':'Avaliação','owner':'Responsável','notes':'Observações','asset':'Ativo','probability':'Probabilidade inerente','impact':'Impacto inerente','residual_p':'Probabilidade residual','residual_i':'Impacto residual','treatment':'Tratamento','status':'Status','control_id':'Controle relacionado','risk_id':'Risco relacionado','title':'Título','version':'Versão','review_due':'Revisar até','reference':'Referência sintética','collected':'Coletada em','valid_until':'Validade','finding':'Achado / desvio','action':'Ação','due':'Prazo','verification':'Evidência de verificação','campaign':'Campanha','audience':'Público','target':'Meta (pessoas)','completed':'Concluíram'}
@@ -29,6 +30,8 @@ if page=='Dashboard':
     a=s['controls'].query('applicable==1'); st.subheader('Situação dos controles aplicáveis'); st.bar_chart(a.assessment.value_counts())
     st.subheader('Pendências prioritárias'); show(core.alerts(s))
     st.caption('Conformidade = controles aplicáveis avaliados como conformes / controles aplicáveis; evidências = controles aplicáveis com ao menos uma evidência validada e vigente / controles aplicáveis. Treinamento = conclusões / meta. Riscos em aberto = residuais ≥15 não tratados nem aceitos. Indicadores não substituem julgamento de auditoria.')
+elif page=='Assistente de GRC':
+    ai_ui.render()
 elif page=='Cobertura ISO':
     iso_catalog.render(s, core.DB)
 elif sections[page]:

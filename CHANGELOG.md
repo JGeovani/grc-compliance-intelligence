@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — em revisão
+- Assistente de GRC com baseline determinística e integração opcional com Ollama local.
+- Análise de três evidências sintéticas, esquema JSON, verificação literal de trechos e revisão humana em sessão.
+- Limites de entrada/saída e tokens, consentimento explícito, exportação JSON e testes com transporte simulado.
+
+- Benchmark CLI com referência sintética, classificação humana, métricas e sete testes adicionais.
+
 ## 0.3.0 — 2026-12-09
 - Catálogo com 93 referências e 30 itens detalhados; avaliações pendentes explícitas.
 - Preservação dos registros existentes, sem migração destrutiva.

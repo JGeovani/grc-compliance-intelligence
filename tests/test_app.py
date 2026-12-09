@@ -38,3 +38,12 @@ class AppTests(unittest.TestCase):
         next(radio for radio in self.at.radio if radio.label == "Visão").set_value("Cláusulas 4–10").run()
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.metric[2].value,"0/30")
+
+    def test_ai_rules_workspace(self):
+        self.at.run()
+        self.at.sidebar.radio[0].set_value("Assistente de GRC").run()
+        self.assertFalse(self.at.exception)
+        next(b for b in self.at.button if b.label=="Analisar evidência").click().run()
+        self.assertFalse(self.at.exception)
+        self.assertEqual(self.at.session_state["ai_report"]["engine"],"Regras determinísticas")
+        self.assertEqual(len(self.at.session_state["ai_report"]["result"]["findings"]),2)
