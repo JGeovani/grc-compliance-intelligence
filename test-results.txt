@@ -1,0 +1,23 @@
+test_all_modules (test_app.AppTests.test_all_modules) ... skipped 'Streamlit não instalado'
+test_dashboard (test_app.AppTests.test_dashboard) ... skipped 'Streamlit não instalado'
+test_closure_requires_verification (test_core.CoreTests.test_closure_requires_verification) ... ok
+test_create (test_core.CoreTests.test_create) ... ok
+test_expired_evidence_alert (test_core.CoreTests.test_expired_evidence_alert) ... ok
+test_foreign_key (test_core.CoreTests.test_foreign_key) ... ok
+test_future_evidence (test_core.CoreTests.test_future_evidence) ... ok
+test_justification_required (test_core.CoreTests.test_justification_required) ... ok
+test_metrics (test_core.CoreTests.test_metrics) ... ok
+test_missing_evidence_alert (test_core.CoreTests.test_missing_evidence_alert) ... ok
+test_risk_bounds (test_core.CoreTests.test_risk_bounds) ... ok
+test_seed_idempotent (test_core.CoreTests.test_seed_idempotent) ... ok
+test_soa_exclusion (test_core.CoreTests.test_soa_exclusion) ... ok
+test_training_bounds (test_core.CoreTests.test_training_bounds) ... ok
+test_update_persists_and_logs (test_core.CoreTests.test_update_persists_and_logs) ... ok
+test_csv_formula_neutralization (test_reporting.ReportingTests.test_csv_formula_neutralization) ... ok
+test_export_does_not_mutate_snapshot (test_reporting.ReportingTests.test_export_does_not_mutate_snapshot) ... ok
+test_pack_manifest_and_metrics (test_reporting.ReportingTests.test_pack_manifest_and_metrics) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.725s
+
+OK (skipped=2)
