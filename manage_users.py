@@ -12,15 +12,15 @@ def main():
     add.add_argument("--role",choices=ROLES,required=True)
     disable=sub.add_parser("disable")
     disable.add_argument("username")
-    reset=sub.add_parser("reset-password",help="Redefine a senha e revoga as sessões da conta")
+    reset=sub.add_parser("reset-password",help="Reset password and revoke account sessions")
     reset.add_argument("username")
     args=parser.parse_args()
     store=AuthStore()
     try:
         if args.command in ("add","reset-password"):
-            password=getpass.getpass("Senha (15 a 128 caracteres): ")
-            if password!=getpass.getpass("Confirme: "):
-                parser.error("Senhas diferentes.")
+            password=getpass.getpass("Password (15–128 characters): ")
+            if password!=getpass.getpass("Confirm: "):
+                parser.error("Passwords do not match.")
             if args.command=="add":
                 store.provision()
                 store.add_user(args.username,args.role,password)
@@ -29,8 +29,8 @@ def main():
         else:
             store.disable_user(args.username)
     except (ValueError,PermissionError,sqlite3.Error,OSError) as exc:
-        parser.exit(1,"Não foi possível concluir a operação: "+str(exc)+"\n")
-    print("Operação concluída.")
+        parser.exit(1,"Operation failed: "+str(exc)+"\n")
+    print("Operation completed.")
 
 if __name__=="__main__":
     main()

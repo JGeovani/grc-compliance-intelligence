@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from datetime import date, timedelta
 import pandas as pd
+from input_validation import validate_row
 
 DB = Path(os.environ.get('GRC_DB_PATH', Path(__file__).parent / 'data' / 'grc.db'))
 SCHEMA = '''
@@ -70,12 +71,10 @@ def save(table, row, path=DB, *, actor=None):
     import json
     if table not in TABLES: raise ValueError('Tabela inválida')
     with connect(path) as c:
+        c.execute('BEGIN IMMEDIATE')
         c.row_factory=sqlite3.Row
         cols=[r['name'] for r in c.execute(f'PRAGMA table_info({table})')]
-        if set(row)!=set(cols): raise ValueError('Campos inválidos')
-        for k,v in row.items():
-            if k in ('due','review_due','collected','valid_until'): date.fromisoformat(v)
-            if k in ('id','owner','description','title','finding','action','campaign','asset','audience','reference','version') and not str(v).strip(): raise ValueError(f'{k}: obrigatório')
+        row=validate_row(table,row,cols)
         old=c.execute(f'SELECT * FROM {table} WHERE id=?',(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
         c.execute(f'INSERT INTO {table} ({",".join(cols)}) VALUES ({",".join("?" for _ in cols)}) ON CONFLICT(id) DO UPDATE SET '+','.join(f'{k}=excluded.{k}' for k in cols if k!='id'),[row[k] for k in cols])

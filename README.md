@@ -1,6 +1,6 @@
 # GRC Compliance Intelligence — ISO/IEC 27001:2022
 
-**Autor:** Geovani dos Santos | MVP de portfólio (v0.5 — Application Security em desenvolvimento)
+**Author:** Geovani dos Santos | Portfolio MVP — v0.5 Application Security (development branch)
 
 Aplicação local para apoiar a manutenção de um SGSI fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e análise assistida opcional por LLM local. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
 
@@ -143,6 +143,6 @@ Experimentos locais de 09/12/2026 com Qwen 2.5 3B, três evidências sintéticas
 
 Revise os campos de classificação e recomendações conforme o guia de IA. Use o comando `ai_benchmark.py score` sobre o arquivo revisado. Relatórios brutos locais não são publicados.
 
-## Próximo marco
+## Application Security — v0.5
 
-v0.5 — Application Security: Threat Modeling, autenticação e RBAC local em revisão; proteção de anexos, criptografia e scans de segurança planejados.
+v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Encryption, secure attachments and security scanning remain planned.

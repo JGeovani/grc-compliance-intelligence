@@ -43,3 +43,11 @@ Escala didática: probabilidade e impacto 1–5, risco = P × I; >=15 prioritár
 SEC-01 negar acesso anônimo antes de carregar dados; SEC-02 autorização server-side para leitura, alteração, IA, exportação e auditoria; SEC-03 credenciais sem senha padrão; SEC-04 logout e expiração/revogação; SEC-05 atribuição de alterações; SEC-06 configuração loopback; SEC-07 testes negativos. Consulte [guia de segurança](SECURITY.md). Reavaliar ameaças ao adicionar upload, rede, OIDC, novos papéis ou serviços externos.
 
 Referências: [OWASP Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html), [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Streamlit config](https://docs.streamlit.io/develop/api-reference/configuration/config.toml).
+
+## Input validation and naming compatibility
+
+| ID | STRIDE | Threat / flow | Initial risk | Control | Residual risk | Status |
+|---|---|---|---:|---|---:|---|
+| TM-13 | T/D | Invalid types, oversized strings, malformed dates and unexpected fields in F3 | 4×4=16 | Server-side input validation, parameterized SQL, database constraints and atomic write transaction | 2×4=8 | Implemented; residual score is illustrative |
+
+SEC-08: reject malformed writes without modifying records or audit history. SEC-09: presentation labels must not affect persisted values or authorization. See [English Technical Naming Standard](TERMINOLOGY.md). Existing trusted local files may bypass application-level validation; not a production security boundary.

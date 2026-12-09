@@ -49,3 +49,11 @@ Não é segregação formal de aprovação de riscos. O analista pode alterar os
 
 ## Homologação manual
 Teste leitor, analista e admin em sessões separadas. Verifique acesso anônimo, escrita negada, ausência de exportações SGSI para não admins, eventos e ator de uma alteração, logout, revogação e preservação do banco. CI testa lógica de autorização e interface; não certifica segurança. Veja [Threat Modeling](THREAT_MODEL.md).
+
+## Server-side Input Validation
+
+New writes require an exact set of columns, integer fields with integer types and SQLite-range bounds, text fields with maximum 4,096 characters (identifiers 128), no unsupported ASCII control characters, and canonical ISO dates (YYYY-MM-DD). SQL parameters and database constraints remain in place. A write transaction obtains a lock before reading the previous record, keeping old/new audit data consistent with the write. Rejected input does not create a successful change event. Existing records are not rewritten. The limits are laboratory defaults, not production requirements.
+
+## English Technical Naming
+
+See [English Technical Naming Standard](TERMINOLOGY.md). UI labels are translated independently of legacy stored values and evidence bytes. The report schema and original evidence stay unchanged.
