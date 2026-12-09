@@ -3,7 +3,7 @@
 ## 0.5.0 — In development
 - English technical naming standard and UI presentation labels; preserve v0.4 persisted enums, evidence bytes and report contracts.
 - Server-side input validation: field allowlist, type checks, length limits, control-character rejection, canonical dates and atomic write transaction before reading previous state.
-- Seven additional negative and compatibility tests.
+- Seven additional negative and compatibility tests; 78/78 passed in development CI.
 - Threat Modeling STRIDE, registro de ameaças e requisitos de segurança.
 - Autenticação local, provisionamento CLI, sessões revogáveis e RBAC no Gateway.
 - Redefinição offline de senhas com novo salt, revogação transacional de sessões, evento de segurança e três testes adicionais.

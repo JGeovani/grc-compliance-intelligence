@@ -2,9 +2,9 @@
 
 **Author:** Geovani dos Santos | Portfolio MVP — v0.5 Application Security (development branch)
 
-Aplicação local para apoiar a manutenção de um SGSI fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e análise assistida opcional por LLM local. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
+Aplicação local para apoiar a manutenção de um ISMS fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e análise assistida opcional por LLM local. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
 
-## Executar (Windows PowerShell)
+## Quick Start (Windows PowerShell)
 
 Requisitos: Python 3.12 recomendado, internet para instalar dependências. Clone o repositório ou extraia o ZIP e abra o PowerShell na pasta que contém `app.py`.
 
@@ -17,30 +17,30 @@ py -3.12 -m venv .venv
 
 Abra http://localhost:8501 se o navegador não abrir automaticamente. Para interromper, pressione Ctrl+C. Não é necessário alterar a política de execução do PowerShell. Se `py -3.12` não estiver disponível, use `python -m venv .venv` com uma versão compatível.
 
-Linux/macOS: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements.txt`, `.venv/bin/python -m streamlit run app.py`.
+Linux/macOS: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements.txt`, `.venv/bin/python manage_users.py add admin-local --role admin`, `.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1`.
 
-## Segurança local
+## Local Security
 
 A v0.5 exige conta provisionada pelo CLI, sessão autenticada e RBAC. Sem credenciais padrão. Consulte [Threat Modeling](docs/THREAT_MODEL.md) e [guia de segurança](docs/SECURITY.md). Uso exclusivamente local; não exponha na rede.
 
-## Módulos
+## Modules
 
 - Dashboard: KPIs/KRIs calculados dos registros atuais.
-- Controles e SoA: 12 registros iniciais, aplicabilidade, justificativa, implementação, avaliação e responsável.
-- Cobertura ISO: 93 referências do Anexo A e 30 itens detalhados das cláusulas 4–10; registro de decisões e exportação do catálogo/checklist.
-- Checklist: 7 macrotemas históricos das cláusulas 4–10, incluindo observação sobre a emenda climática de 2024.
-- Riscos: pontuações inerente e residual, matriz 5×5, vínculo com controle, tratamento e status.
-- Documentos: versão, responsável, prazo de revisão e status.
-- Evidências: metadados, referências fictícias, validade, status e vínculo com controles.
-- Planos de ação: achados, ações, responsáveis, prazos, vínculos e verificação de encerramento.
-- Conscientização: campanhas, público, meta e conclusões.
-- Inteligência e alertas: regras determinísticas e geração de prompt para revisão externa.
-- Assistente de GRC: baseline por regras, modo híbrido com extração determinística e seleção de recomendações por LLM local, e modo LLM experimental.
-- Histórico e exportação: registro local de alterações, CSV por módulo e pacote ZIP de revisão com indicadores, alertas e manifesto SHA-256.
+- Controls & SoA: 12 registros iniciais, aplicabilidade, justificativa, implementação, avaliação e responsável.
+- ISO Coverage: 93 referências do Anexo A e 30 itens detalhados das cláusulas 4–10; registro de decisões e exportação do catálogo/checklist.
+- Requirements Checklist: 7 macrotemas históricos das cláusulas 4–10, incluindo observação sobre a emenda climática de 2024.
+- Risk Matrix: pontuações inerente e residual, matriz 5×5, vínculo com controle, tratamento e status.
+- Documents & Policies: versão, responsável, prazo de revisão e status.
+- Evidence: metadados, referências fictícias, validade, status e vínculo com controles.
+- Action Plans: achados, ações, responsáveis, prazos, vínculos e verificação de encerramento.
+- Security Awareness: campanhas, público, meta e conclusões.
+- Intelligence & Alerts: regras determinísticas e geração de prompt para revisão externa.
+- GRC Assistant: baseline por regras, modo híbrido com extração determinística e seleção de recomendações por LLM local, e modo LLM experimental.
+- Audit Trail & Exports: registro local de alterações, CSV por módulo e pacote ZIP de revisão com indicadores, alertas e manifesto SHA-256.
 
 Cada cadastro permite inserir e atualizar registros; não há exclusão pela interface. A base é criada automaticamente em `data/grc.db`, com datas relativas à primeira execução. Alterações persistem após reiniciar. Para reiniciar a demonstração, pare o aplicativo, faça backup e renomeie o banco. O aplicativo criará outro banco na próxima execução.
 
-## Arquitetura
+## Architecture
 
 ```
 Streamlit (app.py)
@@ -52,7 +52,7 @@ SQLite (data/grc.db)
 
 Relacionamentos: controles 1:N evidências; controles 1:N riscos; controles/riscos 1:N planos de ação. Documentos, checklist e campanhas são cadastros independentes nesta versão. O histórico registra o JSON anterior e posterior das alterações feitas pela interface/backend. Os dados iniciais não geram entradas de histórico.
 
-## Indicadores e definições
+## Metrics & Definitions
 
 | Indicador | Fórmula |
 |---|---|
@@ -67,19 +67,19 @@ Relacionamentos: controles 1:N evidências; controles 1:N riscos; controles/risc
 
 Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–9 moderado, 10–14 elevado, 15–25 alto/crítico. Não é uma escala prescrita pela ISO. Aceite formal, avaliação da efetividade e suficiência de evidências exigem revisão humana. Percentuais não constituem nota de certificação.
 
-## Roteiro de demonstração (5 minutos)
+## Demo Walkthrough (5 minutes)
 
 1. Mostre o dashboard: no cenário inicial, 6 de 11 controles aplicáveis conformes (54,5%), uma ação atrasada e dois riscos residuais altos/críticos em aberto.
 2. Abra A.5.18 e mostre o vínculo com E02 (evidência vencida), R01 (risco de acesso indevido) e AC01 (ação atrasada).
-3. Em Evidências, crie uma nova referência sintética para A.5.18. Valide a evidência após avaliar seu conteúdo fictício. O indicador de cobertura aumenta, mas a conformidade não muda automaticamente.
-4. Em Planos de ação, conclua AC01 somente após preencher a verificação de efetividade simulada. Confira a redução das ações atrasadas e o histórico. Não altere o risco residual nem marque o controle conforme sem reavaliação humana.
-5. Mostre os alertas e abra o Assistente de GRC. Compare regras, modo híbrido e LLM experimental; revise sugestões e exporte o JSON. O modo com LLM exige Ollama local e consentimento.
+3. Em Evidence, crie uma nova referência sintética para A.5.18. Valide a evidência após avaliar seu conteúdo fictício. O indicador de cobertura aumenta, mas a conformidade não muda automaticamente.
+4. Em Action Plans, conclua AC01 somente após preencher a verificação de efetividade simulada. Confira a redução das ações atrasadas e o histórico. Não altere o risco residual nem marque o controle conforme sem reavaliação humana.
+5. Mostre os alertas e abra o GRC Assistant. Compare regras, modo híbrido e LLM experimental; revise sugestões e exporte o JSON. O modo com LLM exige Ollama local e consentimento.
 
-## Testes
+## Testing
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A nova suíte prevê 68 testes; CI da branch confirmará a execução. A v0.4 teve 53/53 testes aprovados na [CI do PR #7](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48347258198) e CI aprovada [após o merge](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48357242331). A suíte inclui 13 testes de backend, 3 de exportação, 5 de catálogo ISO, 13 de IA, 4 de interface, 7 de benchmark e 8 de arquitetura híbrida. Os testes de integração LLM usam transporte simulado. O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A nova suíte prevê 68 testes; CI da branch confirmará a execução. The v0.5 development branch passed 78/78 tests in [CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48394144909), including 7 new input validation and naming compatibility tests. A v0.4 teve 53/53 testes aprovados na [CI do PR #7](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48347258198) e CI aprovada [após o merge](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48357242331). A suíte inclui 13 testes de backend, 3 de exportação, 5 de catálogo ISO, 13 de IA, 4 de interface, 7 de benchmark e 8 de arquitetura híbrida. Os testes de integração LLM usam transporte simulado. O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
-## Limites e evolução
+## Limitations & Roadmap
 
 - Catálogo didático de 93 referências e 30 itens detalhados; a base inicial possui 12 decisões de aplicabilidade e 7 macrotemas históricos. Os demais controles permanecem pendentes, não não aplicáveis. Os itens detalhados não são automaticamente avaliados a partir dos macrotemas. Os textos são paráfrases curtas, não cópia da norma. Uma SoA completa exige avaliação de todos os controles de referência, controles adicionais necessários, justificativas e escopo real.
 - A emenda de 2024 é sinalizada no checklist, sem avaliação integral.
@@ -88,7 +88,7 @@ Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os t
 - IA generativa: integração local opcional com Ollama; validação estrutural e de trechos não garante qualidade semântica. Dois experimentos locais foram realizados; a avaliação é restrita às três evidências sintéticas, com uma repetição por abordagem. Recomendações exigem revisão humana. Não há garantia de imunidade a prompt injection.
 - Próximas versões: revisar o catálogo contra referência normativa licenciada; vincular documentos e treinamentos a controles, adicionar aprovação de riscos e implantar ambiente demonstrativo isolado.
 
-## Referências oficiais
+## Official References
 
 - ISO/IEC 27001:2022: https://www.iso.org/standard/27001
 - ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
@@ -97,28 +97,28 @@ Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os t
 
 As normas são protegidas por direitos autorais. Consulte exemplares licenciados para uso normativo. Os dados são sintéticos e não correspondem a clientes reais.
 
-## Integração com GitHub
+## GitHub Integration
 
 O workflow `.github/workflows/ci.yml` executa testes em Python 3.12 para pushes, pull requests e acionamento manual. A configuração Dependabot propõe atualizações mensais. O arquivo `.gitignore` exclui banco local, ambientes e segredos; revise os arquivos antes de publicar. Veja [guia de publicação](docs/GITHUB.md).
 
-## Exportação para revisão
+## Review Package
 
-Na seção Histórico e exportação, o pacote ZIP reúne tabelas do SGSI, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
+Na seção Audit Trail & Exports, o pacote ZIP reúne tabelas do ISMS, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
 
-## Notas da versão
+## Release Notes
 
 - [Notas de lançamento v0.4.0](docs/releases/v0.4.0.md) | [Release publicada](https://github.com/JGeovani/grc-compliance-intelligence/releases/tag/v0.4.0)
 - [Notas de lançamento v0.3.0](docs/releases/v0.3.0.md)
 
-## Assistente de GRC
+## GRC Assistant
 
-Três modos: Regras (offline), Híbrido (Ollama + regras) e LLM local (experimental), usando exclusivamente três evidências sintéticas versionadas. Revisão humana e exportação JSON; sem alteração automática do SGSI. Benchmark reproduzível com avaliação semântica humana e métricas de precision, recall, F1, latência e tokens. Veja [guia de IA](docs/AI.md).
+Três modos: Rules (no AI), Hybrid (Ollama + rules) e Local LLM (experimental), usando exclusivamente três evidências sintéticas versionadas. Revisão humana e exportação JSON; sem alteração automática do ISMS. Benchmark reproduzível com avaliação semântica humana e métricas de precision, recall, F1, latência e tokens. Veja [guia de IA](docs/AI.md).
 
-## Dossiê sintético e demonstração
+## Synthetic Dossier & Demo
 
-Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. O Assistente de GRC pode analisar três arquivos de evidências do catálogo fechado, mas não valida automaticamente sua efetividade nem aceita anexos arbitrários. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
+Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. O GRC Assistant pode analisar três arquivos de evidências do catálogo fechado, mas não valida automaticamente sua efetividade nem aceita anexos arbitrários. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
 
-## Otimização híbrida e resultados experimentais
+## Hybrid AI Optimization & Experimental Results
 
 Fatos e cálculos determinísticos, seleção de ações autorizadas pelo LLM, diagnóstico de erros e avaliação separada das recomendações. Veja [rodada inicial](docs/experiments/round-01.md) e [guia](docs/AI.md).
 
@@ -135,7 +135,7 @@ Fatos e cálculos determinísticos, seleção de ações autorizadas pelo LLM, d
 
 Experimentos locais de 09/12/2026 com Qwen 2.5 3B, três evidências sintéticas (E02, E03, E04), uma repetição por abordagem. Classificações semânticas e aceitação das recomendações propostas em revisão assistida; o aceite humano final não foi confirmado separadamente. No híbrido, fatos e prioridades são extraídos por regras específicas das amostras; o LLM seleciona uma ação de um catálogo autorizado. O F1 do híbrido não mede a capacidade autônoma de detecção do LLM. As tarefas são diferentes e não constituem benchmark de generalização. A primeira rodada reporta latência e tokens apenas para duas chamadas válidas. A redução observada da mediana de latência foi de aproximadamente 87,0%; a redução de tokens de saída reportados, de 82,7%. Não são garantias de desempenho.
 
-### Reproduzir a rodada híbrida
+### Reproduce the Hybrid Experiment
 
 ```powershell
 .\.venv\Scripts\python.exe ai_benchmark.py run --engine hybrid --model qwen2.5:3b --consent-local --out hybrid-v04.json
