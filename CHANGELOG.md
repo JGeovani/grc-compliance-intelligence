@@ -1,15 +1,15 @@
 # Changelog
 
-## 0.4.0 — engenharia integrada; release pendente de homologação
-- Assistente de GRC com baseline determinística e integração opcional com Ollama local.
-- Análise de três evidências sintéticas, esquema JSON, verificação literal de trechos e revisão humana em sessão.
-- Limites de entrada/saída e tokens, consentimento explícito, exportação JSON e testes com transporte simulado.
-
-- Benchmark CLI com referência sintética, classificação humana, métricas e sete testes adicionais.
-
-- CI do PR #6: 45/45 testes aprovados; integração à main. Inferência real e avaliação semântica ainda pendentes.
-
-- Otimização híbrida e diagnóstico de falhas; 8 testes adicionais previstos; nova homologação pendente.
+## 0.4.0 — 2026-12-09
+- Assistente de GRC com baseline determinística, integração opcional com Ollama e modo LLM experimental.
+- Análise de três evidências sintéticas, esquema JSON, verificação de trechos, consentimento explícito e revisão humana em sessão.
+- Limites de entrada/saída, tokens, diagnóstico de erros e exportação JSON com hash, latência e uso reportado.
+- Benchmark CLI com referência sintética, classificação dos achados, avaliação das recomendações e métricas.
+- Arquitetura híbrida: extração e cálculos por regras; seleção de ações predefinidas pelo LLM, sem alterações automáticas no SGSI.
+- PRs #6 e #7 integrados à main; 53/53 testes aprovados no PR #7 e CI pós-merge aprovada.
+- Duas rodadas locais com Qwen 2.5 3B: respostas válidas de 2/3 para 3/3; F1 dos achados de 0% para 100% em avaliação estrita assistida; quatro recomendações propostas para aceitação na rodada híbrida.
+- Limitações: avaliação restrita às amostras conhecidas; F1 híbrido mede principalmente regras, não detecção autônoma do modelo. Aceite humano final não confirmado separadamente.
+- Release v0.4.0 publicada; documentação consolidada posteriormente na main, sem alterar a tag original.
 
 ## 0.3.0 — 2026-12-09
 - Catálogo com 93 referências e 30 itens detalhados; avaliações pendentes explícitas.
