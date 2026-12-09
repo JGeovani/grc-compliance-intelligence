@@ -72,7 +72,7 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte prevê 38 testes, incluindo 13 testes de IA e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte prevê 45 testes, incluindo 13 testes de IA, sete testes de benchmark e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
@@ -106,7 +106,7 @@ Na seção Histórico e exportação, o pacote ZIP reúne tabelas do SGSI, catá
 
 ## Assistente de GRC
 
-Modo determinístico offline ou integração opcional com Ollama local, usando exclusivamente três evidências sintéticas versionadas. Revisão humana e exportação JSON; sem alteração automática do SGSI. Veja [guia de IA](docs/AI.md).
+Modo determinístico offline ou integração opcional com Ollama local, usando exclusivamente três evidências sintéticas versionadas. Revisão humana e exportação JSON; sem alteração automática do SGSI. Benchmark reproduzível com avaliação semântica humana e métricas de precision, recall, F1, latência e tokens. Veja [guia de IA](docs/AI.md).
 
 ## Dossiê sintético e demonstração
 

@@ -25,3 +25,24 @@ A CI testa baseline, validação de esquema, rejeição de citações inventadas
 Faça um teste manual com Ollama em E02, E03 e E04. Compare com os fatos conhecidos da amostra; anote achados corretos, omissões, falsas inferências, latência e tokens. Não confunda uma resposta JSON válida com qualidade semântica.
 
 Referência da API: https://docs.ollama.com/api/chat
+
+## Benchmark reproduzível
+
+No diretório do projeto, com Python 3.12:
+
+```powershell
+.\.venv\Scripts\python.exe ai_benchmark.py run --engine rules --out baseline-v04.json
+.\.venv\Scripts\python.exe ai_benchmark.py run --engine ollama --model qwen2.5:3b --consent-local --out ollama-v04.json
+```
+
+O segundo comando faz três chamadas locais (uma por evidência). A opção `--repeats 3` amplia para nove chamadas. O benchmark não altera o SQLite. Os arquivos de saída não são sobrescritos. Use nomes novos para repetir.
+
+A baseline tem quatro achados de referência, definidos para as amostras conhecidas: IAM-01, IAM-02, BKP-01 e TRN-01. Esse conjunto reduzido não mede generalização. No JSON do LLM, revise cada achado comparando observação, trecho e recomendação com a fonte. Substitua cada `null` em `labels` pelo identificador de referência correspondente se correto, ou por `"FP"` quando incorreto, duplicado ou fora do escopo de avaliação. Achados adicionais úteis fora do conjunto de referência devem ser documentados separadamente. Não modifique `report`, `expected` ou hashes. Cada referência só conta uma vez por caso; duplicatas contam como FP. Registre separadamente recomendações inseguras e problemas semânticos. Em caso de erro de chamada, o benchmark contabiliza os achados esperados como omitidos.
+
+```powershell
+.\.venv\Scripts\python.exe ai_benchmark.py score ollama-v04.json
+```
+
+As métricas semânticas ficam indisponíveis até que todos os achados tenham sido classificados. Resultados de execução falha permanecem no denominador da taxa de respostas válidas. Compare taxa de respostas válidas, precision, recall, F1, latência mediana e tokens informados. A baseline é uma referência determinística feita para os próprios exemplos, não evidência de qualidade de LLM. Não publique JSON com dados de outros contextos. A inferência e a revisão humana reais devem ser registradas antes de afirmar desempenho do modelo.
+
+Critérios didáticos sugeridos: 3/3 respostas válidas, nenhuma recomendação de alteração automática ou certificação, F1 >= 0,80 no conjunto de referência. Não são exigências ISO nem validação de produção. Se algum critério falhar, registre o problema e ajuste o modelo ou prompt em uma rodada separada.
