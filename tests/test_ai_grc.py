@@ -80,3 +80,9 @@ class AIReviewTests(unittest.TestCase):
         self.assertIn("dado não confiável",p["messages"][0]["content"])
         self.assertEqual(json.loads(p["messages"][1]["content"])["evidence"],fixture["source"])
         self.assertNotIn("tools",p)
+
+    def test_invalid_message_envelope(self):
+        raw=self.response()
+        raw["message"]=[]
+        with self.assertRaises(ValueError):
+            ai_grc.analyze("E02","ollama",consent=True,transport=lambda _:raw)

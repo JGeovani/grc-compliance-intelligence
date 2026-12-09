@@ -29,7 +29,8 @@ Linux/macOS: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requir
 - Evidências: metadados, referências fictícias, validade, status e vínculo com controles.
 - Planos de ação: achados, ações, responsáveis, prazos, vínculos e verificação de encerramento.
 - Conscientização: campanhas, público, meta e conclusões.
-- Inteligência: regras determinísticas e geração de prompt para revisão externa (não há chamada de LLM).
+- Inteligência e alertas: regras determinísticas e geração de prompt para revisão externa.
+- Assistente de GRC: baseline por regras ou análise opcional com LLM local de evidências sintéticas.
 - Histórico e exportação: registro local de alterações, CSV por módulo e pacote ZIP de revisão com indicadores, alertas e manifesto SHA-256.
 
 Cada cadastro permite inserir e atualizar registros; não há exclusão pela interface. A base é criada automaticamente em `data/grc.db`, com datas relativas à primeira execução. Alterações persistem após reiniciar. Para reiniciar a demonstração, pare o aplicativo, faça backup e renomeie o banco. O aplicativo criará outro banco na próxima execução.
@@ -71,7 +72,7 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte prevê 37 testes, incluindo 12 testes de IA e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte prevê 38 testes, incluindo 13 testes de IA e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
@@ -109,4 +110,4 @@ Modo determinístico offline ou integração opcional com Ollama local, usando e
 
 ## Dossiê sintético e demonstração
 
-Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. Não são anexados nem validados automaticamente pelo aplicativo. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
+Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. O Assistente de GRC pode analisar três arquivos de evidências do catálogo fechado, mas não valida automaticamente sua efetividade nem aceita anexos arbitrários. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.

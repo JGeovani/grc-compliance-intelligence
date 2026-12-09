@@ -148,7 +148,10 @@ def analyze(evidence_id, mode="rules", model=MODELS[0], *, consent=False, transp
         raw=(transport or _local_transport)(payload)
         if not isinstance(raw,dict) or raw.get("done") is not True or raw.get("done_reason")=="length":
             raise ValueError("Resposta incompleta do modelo.")
-        content=raw.get("message",{}).get("content")
+        message=raw.get("message")
+        if not isinstance(message,dict):
+            raise ValueError("Mensagem inválida do modelo.")
+        content=message.get("content")
         if not isinstance(content,str) or len(content)>MAX_RESPONSE:
             raise ValueError("Conteúdo inválido do modelo.")
         result=validate(json.loads(content),fixture["source"])

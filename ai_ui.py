@@ -18,8 +18,8 @@ def render():
     if mode=="LLM local (Ollama)":
         model=st.selectbox("Modelo local",ai_grc.MODELS,key="ai_model")
         st.caption("Endpoint fixo 127.0.0.1:11434; no servidor onde o Streamlit executa. Configure Ollama em modo local, sem serviços de nuvem. Limite de geração: 900 tokens. Nenhum envio automático.")
-        consent=st.checkbox("Autorizo enviar somente a amostra sintética acima ao Ollama local.",key="ai_consent")
-    signature=(evidence_id,mode,model)
+        consent=st.checkbox("Autorizo enviar somente a amostra sintética acima ao Ollama local.",key="ai_consent_"+evidence_id+"_"+model)
+    signature=(evidence_id,mode,model,fixture["sha256"])
     if st.session_state.get("ai_signature")!=signature:
         st.session_state.pop("ai_report",None)
     st.session_state["ai_signature"]=signature
