@@ -1,0 +1,136 @@
+name: Security — DevSecOps
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8 * * 1'
+permissions:
+  contents: read
+jobs:
+  static-analysis:
+    name: SAST / Bandit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install security tools
+        run: |
+          python -m venv "$RUNNER_TEMP/security-tools"
+          "$RUNNER_TEMP/security-tools/bin/python" -m pip install --only-binary=:all: -r requirements-security.txt
+      - name: Run Bandit
+        run: |
+          mkdir -p "$RUNNER_TEMP/sast"
+          "$RUNNER_TEMP/security-tools/bin/bandit" --version
+          "$RUNNER_TEMP/security-tools/bin/bandit" -r . -x ./tests,./.git -ll -f json -o "$RUNNER_TEMP/sast/bandit.json"
+      - name: Validate scan coverage
+        if: always()
+        run: |
+          python - "$RUNNER_TEMP/sast/bandit.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if report.get("errors") or report.get("metrics", {}).get("_totals", {}).get("loc", 0) <= 0:
+              raise SystemExit("Bandit scan incomplete or empty.")
+          print("Bandit scanned lines:", report["metrics"]["_totals"]["loc"])
+          print("Medium/high findings:", len(report["results"]))
+          PY
+      - name: Retain SAST report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sast-report
+          path: ${{ runner.temp }}/sast/bandit.json
+          retention-days: 14
+          if-no-files-found: error
+  dependency-audit:
+    name: SCA / pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Resolve application dependencies in isolated environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/sca"
+          python -m venv --upgrade-deps "$RUNNER_TEMP/runtime-env"
+          "$RUNNER_TEMP/runtime-env/bin/python" -m pip install --only-binary=:all: -r requirements.txt
+          "$RUNNER_TEMP/runtime-env/bin/python" -m pip check
+          "$RUNNER_TEMP/runtime-env/bin/python" -m pip freeze --all > "$RUNNER_TEMP/sca/resolved-dependencies.txt"
+      - name: Install audit tooling separately
+        run: |
+          python -m venv "$RUNNER_TEMP/security-tools"
+          "$RUNNER_TEMP/security-tools/bin/python" -m pip install --only-binary=:all: -r requirements-security.txt
+      - name: Audit resolved runtime
+        run: |
+          site_packages="$("$RUNNER_TEMP/runtime-env/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+          "$RUNNER_TEMP/security-tools/bin/pip-audit" --version
+          "$RUNNER_TEMP/security-tools/bin/pip-audit" --strict --path "$site_packages" --format json --output "$RUNNER_TEMP/sca/pip-audit.json" --progress-spinner off
+      - name: Validate audit coverage
+        if: always()
+        run: |
+          python - "$RUNNER_TEMP/sca/pip-audit.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          deps = report["dependencies"]
+          names = {d["name"].lower() for d in deps}
+          if not {"streamlit", "pandas"}.issubset(names) or any("skip_reason" in d for d in deps):
+              raise SystemExit("Dependency audit incomplete.")
+          print("Audited dependencies:", len(deps))
+          print("Reported vulnerabilities:", sum(len(d.get("vulns", [])) for d in deps))
+          PY
+      - name: Retain SCA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sca-report
+          path: ${{ runner.temp }}/sca/
+          retention-days: 14
+          if-no-files-found: error
+  secret-scanning:
+    name: Secret Scanning / Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install verified Gitleaks binary
+        run: |
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          archive="$RUNNER_TEMP/gitleaks/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$archive"
+          printf '%s  %s\n' '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' "$archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          "$RUNNER_TEMP/gitleaks/gitleaks" version
+      - name: Scan reachable Git history and working tree
+        run: |
+          # Never publish raw matches or secret reports as artifacts.
+          scanner="$RUNNER_TEMP/gitleaks/gitleaks"
+          for scope in git dir; do
+            args=()
+            if [ "$scope" = git ]; then args+=(--log-opts=HEAD); fi
+            status=0
+            "$scanner" "$scope" --redact=100 --no-banner --exit-code=23 "${args[@]}" . > "$RUNNER_TEMP/gitleaks/$scope.log" 2>&1 || status=$?
+            if [ "$status" -eq 23 ]; then
+              echo "::error::Potential secret detected in $scope. Review privately; do not disclose matches."
+              exit 1
+            elif [ "$status" -ne 0 ]; then
+              echo "::error::Gitleaks $scope scan failed (exit $status)."
+              exit 1
+            fi
+            echo "Gitleaks $scope scan passed."
+          done

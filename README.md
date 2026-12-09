@@ -143,6 +143,10 @@ Experimentos locais de 09/12/2026 com Qwen 2.5 3B, três evidências sintéticas
 
 Revise os campos de classificação e recomendações conforme o guia de IA. Use o comando `ai_benchmark.py score` sobre o arquivo revisado. Relatórios brutos locais não são publicados.
 
+## DevSecOps Security Pipeline
+
+The [Security workflow](.github/workflows/security.yml) runs SAST (Bandit), SCA (pip-audit) and Secret Scanning (Gitleaks) on pushes, pull requests, manual dispatch and a weekly schedule on the default branch. Medium/high SAST findings, known dependency vulnerabilities, secret matches and incomplete scans fail their respective jobs. Security reports are retained for 14 days; raw secret matches are not uploaded. See [DevSecOps Guide](docs/DEVSECOPS.md). Security checks are not enforced as mandatory merge gates until repository rules are configured.
+
 ## Application Security — v0.5
 
-v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Encryption, secure attachments and security scanning remain planned.
+v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Encryption and secure attachments remain planned. The DevSecOps pipeline is configured; scan results and repository merge enforcement require separate verification.

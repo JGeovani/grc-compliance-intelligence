@@ -57,3 +57,7 @@ New writes require an exact set of columns, integer fields with integer types an
 ## English Technical Naming
 
 See [English Technical Naming Standard](TERMINOLOGY.md). UI labels are translated independently of legacy stored values and evidence bytes. The report schema and original evidence stay unchanged.
+
+## DevSecOps Security Pipeline
+
+See [DevSecOps Guide](DEVSECOPS.md) for scope, security gates, evidence retention, triage and repository rules. Scanners do not replace manual security review or runtime testing. Raw potential secrets are not published as workflow artifacts.

@@ -34,7 +34,7 @@ Escala didática: probabilidade e impacto 1–5, risco = P × I; >=15 prioritár
 | TM-07 | T/I | F6/F7 prompt injection ou saída inventada | 3×4=12 | Catálogo sintético fechado, validação, ações autorizadas no híbrido | 2×4=8 | Partially mitigated in v0.4 |
 | TM-08 | D | F4/F6 esgotamento de CPU ou bloqueio | 4×4=16 | Limite global login, timeout Ollama e limites de saída | 3×4=12 | Partial; throttle pode ser abusado para DoS |
 | TM-09 | I/T | F3/F4 acesso aos arquivos no SO | 4×5=20 | ACL do SO, backup, segregação e criptografia planejada | 4×5=20 | Open |
-| TM-10 | T/E | F9 dependência comprometida | 3×5=15 | CI e Dependabot atuais; SCA/SAST/secret scan planejados | 3×5=15 | Open |
+| TM-10 | T/E | F9 dependência comprometida | 3×5=15 | Pinned scanner versions, verified Gitleaks binary, SAST/SCA/secret scanning, CI and Dependabot | 3×5=15 | Pipeline configured; scan results and merge enforcement pending |
 | TM-11 | I/T | F1 exposição remota / requisições cross-origin | 4×5=20 | Bind loopback, CORS/XSRF, static serving desabilitado | 2×5=10 | Configured; network test pending |
 | TM-12 | R/T | F2 adulteração do histórico ou logs pelo operador | 3×5=15 | Logs locais e ator; integridade/ancoragem externa futura | 3×5=15 | Open |
 
@@ -51,3 +51,7 @@ Referências: [OWASP Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp
 | TM-13 | T/D | Invalid types, oversized strings, malformed dates and unexpected fields in F3 | 4×4=16 | Server-side input validation, parameterized SQL, database constraints and atomic write transaction | 2×4=8 | Implemented; residual score is illustrative |
 
 SEC-08: reject malformed writes without modifying records or audit history. SEC-09: presentation labels must not affect persisted values or authorization. See [English Technical Naming Standard](TERMINOLOGY.md). Existing trusted local files may bypass application-level validation; not a production security boundary.
+
+## Software Supply Chain Security
+
+SEC-10: scan application Python source for medium/high severity issues; audit resolved runtime dependencies for known vulnerabilities; scan reachable Git history and checked-out files for secrets. Fail on findings or incomplete scans. Use least-privilege workflow tokens and pinned Action commits. See [DevSecOps Guide](DEVSECOPS.md). Residual risk remains open until enforcement and review; automated scanning does not prove absence of vulnerabilities or compromised dependencies.

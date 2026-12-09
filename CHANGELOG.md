@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.5.0 — In development
+- DevSecOps workflow: Bandit SAST, pip-audit SCA, checksum-verified Gitleaks secret scanning, weekly scheduled scans and short-lived evidence artifacts.
+- Pinned scanner versions and GitHub Action commit references; fail on findings or incomplete scans, no automatic vulnerability exceptions.
 - English technical naming standard and UI presentation labels; preserve v0.4 persisted enums, evidence bytes and report contracts.
 - Server-side input validation: field allowlist, type checks, length limits, control-character rejection, canonical dates and atomic write transaction before reading previous state.
 - Seven additional negative and compatibility tests; 78/78 passed in development CI.
