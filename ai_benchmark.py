@@ -30,7 +30,7 @@ def collect(engine, model=ai_grc.MODELS[0], consent=False, repeats=1):
                 if engine=="hybrid":
                     row["recommendation_reviews"]=[None for _ in report["result"]["findings"]]
             except (ValueError,OSError,ai_grc.http.client.HTTPException) as exc:
-                row.update(status="error",error_type=type(exc).__name__,error_code=getattr(exc,"code", "LOCAL_OR_VALIDATION_ERROR"))
+                row.update(status="error",error_type=type(exc).__name__,error_code=getattr(exc,"code", "LOCAL_TIMEOUT" if isinstance(exc,TimeoutError) else "LOCAL_CONNECTION" if isinstance(exc,(OSError,ai_grc.http.client.HTTPException)) else "LOCAL_OR_VALIDATION_ERROR"))
             rows.append(row)
     return {"schema_version":1,"created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "engine":engine,"model":model if engine in ("ollama","hybrid") else None,
