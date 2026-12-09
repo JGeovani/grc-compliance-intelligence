@@ -1,6 +1,6 @@
 # GRC Compliance Intelligence — ISO/IEC 27001:2022
 
-**Autor:** Geovani dos Santos | MVP de portfólio (v0.3 — em revisão)
+**Autor:** Geovani dos Santos | MVP de portfólio (v0.3.0)
 
 Aplicação local para apoiar a manutenção de um SGSI fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e preparação de prompts de IA. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
 
@@ -71,7 +71,7 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte inclui 21 testes de backend/exportação/catálogo e 3 testes de interface (exigem Streamlit). O arquivo `test-results.txt` registra a execução realizada durante a criação do pacote. A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte inclui 21 testes de backend/exportação/catálogo e 3 testes de interface (exigem Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
@@ -98,6 +98,10 @@ O workflow `.github/workflows/ci.yml` executa testes em Python 3.12 para pushes,
 ## Exportação para revisão
 
 Na seção Histórico e exportação, o pacote ZIP reúne tabelas do SGSI, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
+
+## Notas da versão
+
+[Notas de lançamento v0.3.0](docs/releases/v0.3.0.md).
 
 ## Dossiê sintético e demonstração
 

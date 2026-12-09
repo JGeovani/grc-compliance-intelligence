@@ -1,12 +1,13 @@
 # Changelog
 
-## 0.3.0 — em revisão
+## 0.3.0 — 2026-12-09
 - Catálogo com 93 referências e 30 itens detalhados; avaliações pendentes explícitas.
 - Preservação dos registros existentes, sem migração destrutiva.
 - Separação da métrica de macrotemas históricos da cobertura detalhada.
 - Exportação de catálogo, checklist e cobertura no pacote de revisão.
 - Dossiê sintético de políticas, procedimento IAM e evidências.
 - Cinco testes de catálogo, um teste de interface adicional e ampliação dos testes de exportação.
+- Validação de 24/24 testes na CI do PR #5 e integração à main.
 
 ## 0.2.0
 - Preparação de integração contínua com GitHub Actions e configuração Dependabot.
