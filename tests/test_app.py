@@ -35,6 +35,6 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertEqual(len(self.at.metric),3)
         self.assertEqual(self.at.metric[0].value,"12/93")
-        self.at.radio[1 if len(self.at.radio)>1 else 0].set_value("Cláusulas 4–10").run()
+        next(radio for radio in self.at.radio if radio.label == "Visão").set_value("Cláusulas 4–10").run()
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.metric[2].value,"0/30")
