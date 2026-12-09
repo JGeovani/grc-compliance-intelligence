@@ -6,6 +6,7 @@ from pathlib import Path
 from datetime import date, timedelta
 import pandas as pd
 from input_validation import validate_row
+from sql_queries import READ_QUERIES, WRITE_QUERIES
 
 DB = Path(os.environ.get('GRC_DB_PATH', Path(__file__).parent / 'data' / 'grc.db'))
 SCHEMA = '''
@@ -65,7 +66,7 @@ def init(path=DB, today=None):
 
 def read(table,path=DB):
     if table not in TABLES+['changes']: raise ValueError('Tabela inválida')
-    with connect(path) as c: return pd.read_sql_query(f'SELECT * FROM {table} ORDER BY id',c)
+    with connect(path) as c: return pd.read_sql_query(READ_QUERIES[table],c)
 
 def save(table, row, path=DB, *, actor=None):
     import json
@@ -73,18 +74,18 @@ def save(table, row, path=DB, *, actor=None):
     with connect(path) as c:
         c.execute('BEGIN IMMEDIATE')
         c.row_factory=sqlite3.Row
-        cols=[r['name'] for r in c.execute(f'PRAGMA table_info({table})')]
+        cols, select_query, upsert_query = WRITE_QUERIES[table]
         row=validate_row(table,row,cols)
-        old=c.execute(f'SELECT * FROM {table} WHERE id=?',(row['id'],)).fetchone()
+        old=c.execute(select_query,(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
-        c.execute(f'INSERT INTO {table} ({",".join(cols)}) VALUES ({",".join("?" for _ in cols)}) ON CONFLICT(id) DO UPDATE SET '+','.join(f'{k}=excluded.{k}' for k in cols if k!='id'),[row[k] for k in cols])
+        c.execute(upsert_query,[row[k] for k in cols])
         c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
 
 def snapshot(path=DB):
     # Uma transação de leitura garante consistência entre as tabelas.
     with connect(path) as c:
         c.execute('BEGIN')
-        return {t:pd.read_sql_query(f'SELECT * FROM {t} ORDER BY id', c) for t in TABLES}
+        return {t:pd.read_sql_query(READ_QUERIES[t], c) for t in TABLES}
 
 def metrics(s,today=None):
     now=(today or date.today()).isoformat(); c=s['controls']; a=c[c.applicable==1]; e=s['evidence']; act=s['actions']; r=s['risks']; w=s['awareness']; docs=s['documents']; req=s['requirements']; req=req[req.id.isin(['4','5','6','7','8','9','10'])]

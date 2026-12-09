@@ -40,6 +40,8 @@ jobs:
               raise SystemExit("Bandit scan incomplete or empty.")
           print("Bandit scanned lines:", report["metrics"]["_totals"]["loc"])
           print("Medium/high findings:", len(report["results"]))
+          for issue in report["results"]:
+              print(f"{issue['filename']}:{issue['line_number']} {issue['test_id']} {issue['issue_severity']}/{issue['issue_confidence']}")
           PY
       - name: Retain SAST report
         if: always()

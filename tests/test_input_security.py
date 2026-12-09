@@ -53,3 +53,20 @@ class InputSecurityTests(unittest.TestCase):
         self.assertEqual(original.iloc[0]["assessment"], "Conforme")
         self.assertEqual(display.iloc[0]["Description"], original.iloc[0]["description"])
         self.assertEqual(self.row("controls")["assessment"], "Conforme")
+
+    def test_all_static_write_queries(self):
+        for table in core.TABLES:
+            with self.subTest(table=table):
+                row = self.row(table)
+                core.save(table, row, self.path)
+                self.assertEqual(self.row(table), row)
+        self.assertEqual(len(core.read("changes", self.path)), len(core.TABLES))
+
+    def test_table_identifier_rejected(self):
+        table = "controls; SELECT 1"
+        with self.assertRaises(ValueError):
+            core.read(table, self.path)
+        with self.assertRaises(ValueError):
+            core.save(table, {}, self.path)
+        self.assertEqual(len(core.read("controls", self.path)), 12)
+        self.assertEqual(len(core.read("changes", self.path)), 0)

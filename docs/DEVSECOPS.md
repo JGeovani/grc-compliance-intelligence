@@ -57,3 +57,9 @@ After the first successful workflow run, the repository owner must configure a b
 - [Gitleaks](https://github.com/gitleaks/gitleaks)
 - [Gitleaks v8.30.1 release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1)
 - [GitHub secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+
+## Initial SAST triage
+
+The first push scan found four B608 medium-severity alerts in core.py (lines 68, 78, 80 and 87 in commit 5185ebd). The previous code restricted table names to an allowlist and bound record values as SQL parameters. The alerts were not proof of exploitable SQL injection; they identified dynamic query construction. Remediation replaces dynamic table/column interpolation with fixed read, select-by-ID and upsert statements in sql_queries.py, retaining parameter binding, database constraints and atomic audit writes. Two regression tests cover all seven write queries and invalid table identifiers. No Bandit suppressions were added.
+
+Initial SCA checked 36 installed packages and reported zero known vulnerabilities. Gitleaks verified the binary checksum and passed both reachable-history and directory scans. See [initial security run](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48397753724). These results apply to the initial commit and must be reconfirmed after remediation.

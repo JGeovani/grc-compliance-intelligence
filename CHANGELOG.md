@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 — In development
+- Initial SAST triage: four B608 alerts addressed with fixed SQL statements and parameter binding; two additional regression tests. No scanner exclusions added for these alerts.
 - DevSecOps workflow: Bandit SAST, pip-audit SCA, checksum-verified Gitleaks secret scanning, weekly scheduled scans and short-lived evidence artifacts.
 - Pinned scanner versions and GitHub Action commit references; fail on findings or incomplete scans, no automatic vulnerability exceptions.
 - English technical naming standard and UI presentation labels; preserve v0.4 persisted enums, evidence bytes and report contracts.
