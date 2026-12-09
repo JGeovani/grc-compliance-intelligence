@@ -18,7 +18,7 @@ Stop Streamlit, back up the existing databases and install dependencies. Run:
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The default key is data/evidence.key, excluded from Git. Prefer setting GRC_EVIDENCE_KEY_PATH to an absolute path in an operator-controlled directory outside the repository before provisioning and starting Streamlit. Protect the directory and key with OS ACLs (including NTFS permissions); separate the key backup from encrypted database backups. Never print, upload or share the key. Provisioning refuses overwrite. Lost key means lost access; do not generate a replacement for an existing vault. Key rotation and recovery tooling are not implemented. Backup and restore the matching database and key with the application stopped.
+The default key is data/evidence.key, excluded from Git. Prefer setting GRC_EVIDENCE_KEY_PATH to an absolute path in an operator-controlled directory outside the repository before provisioning and starting Streamlit. Protect the directory and key with OS ACLs (including NTFS permissions); separate the key backup from encrypted database backups. Never print, upload or share the key. Provisioning refuses overwrite and refuses to create a new key if the selected database already contains attachments. Lost key means lost access; do not generate a replacement for an existing vault. Key rotation and recovery tooling are not implemented. Backup and restore the matching database and key with the application stopped.
 
 ## Access control
 
@@ -34,7 +34,7 @@ The Gateway rechecks permissions for each vault operation; the analyst's ownersh
 
 ## Custody and tamper detection
 
-UPLOAD, VERIFY and DOWNLOAD_PREPARED events carry sequence, UTC timestamp, authenticated actor, attachment ID, plaintext digest, previous MAC and event MAC. Verification checks sequence, keyed MACs, linkage, and attachment inventory. Each successful operation and its event commit together. No event claims audit validity or proves physical custody. This local chain detects modifications under the assumption that the master key remains secret; coordinated deletion of the tail or restoration of an older database may be undetectable without external anchoring. It does not make the existing ISMS audit trail tamper-proof. Denied and failed integrity operations are not represented as successful custody events. Metadata and other SQLite tables remain plaintext. The vault is not full-disk or whole-database encryption.
+UPLOAD, VERIFY and DOWNLOAD_PREPARED events carry sequence, UTC timestamp, authenticated actor, attachment ID, plaintext digest, metadata digest, previous MAC and event MAC. Verification checks sequence, keyed MACs, linkage, metadata digests and attachment inventory. Each successful operation and its event commit together. No event claims audit validity or proves physical custody. This local chain detects modifications under the assumption that the master key remains secret; coordinated deletion of the tail or restoration of an older database may be undetectable without external anchoring. It does not make the existing ISMS audit trail tamper-proof. Denied and failed integrity operations are not represented as successful custody events. Metadata and other SQLite tables remain plaintext. The vault is not full-disk or whole-database encryption.
 
 ## Manual acceptance
 

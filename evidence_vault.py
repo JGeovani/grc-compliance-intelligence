@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS evidence_custody (
     action TEXT NOT NULL CHECK(action IN ('UPLOAD','VERIFY','DOWNLOAD_PREPARED')),
     attachment_id TEXT NOT NULL REFERENCES evidence_attachments(attachment_id),
     sha256 TEXT NOT NULL,
+    metadata_sha256 TEXT NOT NULL,
     previous_mac TEXT NOT NULL,
     event_mac TEXT NOT NULL
 );
@@ -161,12 +162,12 @@ class EvidenceVault:
             if event["action"] == "UPLOAD":
                 if ref in uploaded:
                     raise IntegrityError("Duplicate custody origin.")
-                uploaded[ref] = (event["sha256"], event["actor"], event["occurred_at"])
-            elif ref not in uploaded or uploaded[ref][0] != event["sha256"]:
+                uploaded[ref] = (event["sha256"], event["actor"], event["occurred_at"], event["metadata_sha256"])
+            elif ref not in uploaded or (uploaded[ref][0], uploaded[ref][3]) != (event["sha256"], event["metadata_sha256"]):
                 raise IntegrityError("Custody reference verification failed.")
             previous = actual
-        actual_files = {r["attachment_id"]: (r["sha256"], r["uploader"], r["created_at"])
-                        for r in db.execute("SELECT attachment_id,sha256,uploader,created_at FROM evidence_attachments LIMIT 51")}
+        actual_files = {r["attachment_id"]: (r["sha256"], r["uploader"], r["created_at"], hashlib.sha256(_canonical(self._meta(r))).hexdigest())
+                        for r in db.execute("SELECT attachment_id,evidence_id,filename,size_bytes,sha256,uploader,created_at FROM evidence_attachments LIMIT 51")}
         if actual_files != uploaded or len(actual_files) > MAX_FILES:
             raise IntegrityError("Attachment inventory does not match custody history.")
         return len(events), previous
@@ -177,15 +178,17 @@ class EvidenceVault:
             raise ValueError("Custody event limit reached; contact the local operator.")
         event = {"seq": count + 1, "occurred_at": meta["created_at"] if action == "UPLOAD" else _now(),
                  "actor": actor, "action": action, "attachment_id": meta["attachment_id"],
-                 "sha256": meta["sha256"], "previous_mac": previous}
-        db.execute("INSERT INTO evidence_custody(seq,occurred_at,actor,action,attachment_id,sha256,previous_mac,event_mac) VALUES (?,?,?,?,?,?,?,?)",
+                 "sha256": meta["sha256"], "metadata_sha256": hashlib.sha256(_canonical(meta)).hexdigest(), "previous_mac": previous}
+        db.execute("INSERT INTO evidence_custody(seq,occurred_at,actor,action,attachment_id,sha256,metadata_sha256,previous_mac,event_mac) VALUES (?,?,?,?,?,?,?,?,?)",
                    (event["seq"], event["occurred_at"], actor, action, event["attachment_id"],
-                    event["sha256"], previous, self._mac(mac_key, event)))
+                    event["sha256"], event["metadata_sha256"], previous, self._mac(mac_key, event)))
 
     def upload(self, evidence_id, filename, data, *, synthetic=False):
         user = self.gateway.require("evidence_upload")
         if synthetic is not True:
             raise ValueError("Confirm synthetic data before upload.")
+        if not isinstance(evidence_id, str) or not 1 <= len(evidence_id) <= 128:
+            raise ValueError("Invalid evidence record ID.")
         digest = validate_upload(filename, data)
         enc_key, mac_key = self._keys()
         meta = dict(attachment_id=uuid.uuid4().hex, evidence_id=evidence_id, filename=filename,

@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 import core
 import security
+import evidence_vault
 try:
     from streamlit.testing.v1 import AppTest
 except ImportError:
@@ -20,6 +21,9 @@ class AppTests(unittest.TestCase):
         self.store.provision(); self.store.add_user('test-admin','admin','test-password-only-123')
         auth_patch=patch.object(security,'AUTH_DB',self.store.path)
         auth_patch.start(); self.addCleanup(auth_patch.stop)
+        key_patch=patch.object(evidence_vault,'KEY_PATH',Path(self.tmp.name)/'evidence.key')
+        key_patch.start(); self.addCleanup(key_patch.stop)
+        evidence_vault.provision_key(evidence_vault.KEY_PATH)
         self.at=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=30)
 
         self.at.session_state['_grc_session']=self.store.login('test-admin','test-password-only-123')
@@ -54,6 +58,13 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.session_state["ai_report"]["engine"],"Regras determinísticas")
         self.assertEqual(len(self.at.session_state["ai_report"]["result"]["findings"]),2)
+
+    def test_evidence_vault_workspace(self):
+        self.at.run()
+        self.at.sidebar.radio[0].set_value("Secure Evidence Management").run()
+        self.assertFalse(self.at.exception)
+        self.assertTrue(any(b.label=="Store encrypted evidence" for b in self.at.button))
+        self.assertTrue(any(b.label=="Verify custody chain" for b in self.at.button))
 
     def test_anonymous_gate(self):
         self.at.session_state["_grc_session"]=None

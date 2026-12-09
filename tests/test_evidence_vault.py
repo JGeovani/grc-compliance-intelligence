@@ -3,6 +3,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import core
+import reporting
+from io import BytesIO
+from zipfile import ZipFile
+from security import AccessDenied
 import security
 from secure_store import Gateway
 from evidence_vault import EvidenceVault, IntegrityError, MAX_BYTES, provision_key, validate_upload
@@ -87,6 +91,8 @@ class EvidenceTests(unittest.TestCase):
             db.execute("UPDATE evidence_attachments SET filename='changed.txt'")
         with self.assertRaises(IntegrityError):
             self.vaults["admin"].verify(aid)
+        with self.assertRaises(IntegrityError):
+            self.vaults["admin"].list()
 
     def test_tampered_custody(self):
         self.upload()
@@ -123,7 +129,11 @@ class EvidenceTests(unittest.TestCase):
 
     def test_review_package_excludes_attachment_bytes(self):
         self.upload()
-        self.assertNotIn("evidence_attachments", core.snapshot(self.path))
+        snapshot = core.snapshot(self.path)
+        self.assertNotIn("evidence_attachments", snapshot)
+        with ZipFile(BytesIO(reporting.audit_pack(snapshot))) as archive:
+            self.assertFalse(any("attachment" in name or "custody" in name for name in archive.namelist()))
+            self.assertFalse(any(b"synthetic evidence" in archive.read(name) for name in archive.namelist()))
         self.assertEqual(len(core.read("evidence", self.path)), 9)
 
     def test_revoked_session_cannot_access(self):
