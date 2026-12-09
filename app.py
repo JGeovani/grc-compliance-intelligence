@@ -4,13 +4,14 @@ import pandas as pd
 import streamlit as st
 import core
 import reporting
+import iso_catalog
 
 st.set_page_config(page_title='GRC Compliance Intelligence',page_icon='🛡️',layout='wide')
 core.init(core.DB)
 st.title('GRC Compliance Intelligence')
 st.caption('ISO/IEC 27001:2022 • SGSI simulado • Portfólio de Geovani dos Santos')
 st.sidebar.warning('Ambiente didático. Não inserir dados reais ou confidenciais.')
-sections={'Dashboard':None,'Controles e SoA':'controls','Checklist de requisitos':'requirements','Matriz de riscos':'risks','Documentos e políticas':'documents','Evidências':'evidence','Planos de ação':'actions','Conscientização':'awareness','Inteligência e alertas':None,'Histórico e exportação':None}
+sections={'Dashboard':None,'Controles e SoA':'controls','Checklist de requisitos':'requirements','Cobertura ISO':None,'Matriz de riscos':'risks','Documentos e políticas':'documents','Evidências':'evidence','Planos de ação':'actions','Conscientização':'awareness','Inteligência e alertas':None,'Histórico e exportação':None}
 page=st.sidebar.radio('Módulos',list(sections))
 s=core.snapshot(core.DB); today=date.today().isoformat()
 labels={'id':'ID','theme':'Categoria','description':'Descrição','applicable':'Aplicável','justification':'Justificativa','implemented':'Implementado','assessment':'Avaliação','owner':'Responsável','notes':'Observações','asset':'Ativo','probability':'Probabilidade inerente','impact':'Impacto inerente','residual_p':'Probabilidade residual','residual_i':'Impacto residual','treatment':'Tratamento','status':'Status','control_id':'Controle relacionado','risk_id':'Risco relacionado','title':'Título','version':'Versão','review_due':'Revisar até','reference':'Referência sintética','collected':'Coletada em','valid_until':'Validade','finding':'Achado / desvio','action':'Ação','due':'Prazo','verification':'Evidência de verificação','campaign':'Campanha','audience':'Público','target':'Meta (pessoas)','completed':'Concluíram'}
@@ -21,17 +22,19 @@ def csv(df,name): st.download_button('Exportar CSV',reporting.safe_csv(df),name+
 def pct(x): return 'N/D' if x is None else f'{x:.1f}%'
 if page=='Dashboard':
     st.subheader('Visão executiva')
-    st.info('Amostra de 12 controles de referência e 7 macrotemas das cláusulas 4–10. Os indicadores representam somente o cenário didático, não a conformidade integral com a norma.')
+    st.info('Indicadores dos registros cadastrados. Consulte Cobertura ISO para verificar o catálogo completo e as decisões pendentes. A métrica de macrotemas históricos usa somente as sete avaliações originais; os itens detalhados têm cobertura independente. Os indicadores representam somente o cenário didático, não a conformidade integral com a norma.')
     m=core.metrics(s)
-    for cols, vals in [(st.columns(4), [('Controles conformes',pct(m['compliance'])),('Cobertura da avaliação',pct(m['coverage'])),('Cobertura de evidências válidas',pct(m['evidence'])),('Ações atrasadas',m['overdue'])]),(st.columns(4), [('Riscos altos/críticos em aberto',m['critical']),('Adesão a treinamento',pct(m['training'])),('Revisões vencidas',m['docs_overdue']),('Macrotemas conformes',pct(m['req_compliance']))])]:
+    for cols, vals in [(st.columns(4), [('Controles conformes',pct(m['compliance'])),('Cobertura da avaliação',pct(m['coverage'])),('Cobertura de evidências válidas',pct(m['evidence'])),('Ações atrasadas',m['overdue'])]),(st.columns(4), [('Riscos altos/críticos em aberto',m['critical']),('Adesão a treinamento',pct(m['training'])),('Revisões vencidas',m['docs_overdue']),('Macrotemas históricos conformes',pct(m['req_compliance']))])]:
         for col,(label,value) in zip(cols,vals): col.metric(label,value)
     a=s['controls'].query('applicable==1'); st.subheader('Situação dos controles aplicáveis'); st.bar_chart(a.assessment.value_counts())
     st.subheader('Pendências prioritárias'); show(core.alerts(s))
     st.caption('Conformidade = controles aplicáveis avaliados como conformes / controles aplicáveis; evidências = controles aplicáveis com ao menos uma evidência validada e vigente / controles aplicáveis. Treinamento = conclusões / meta. Riscos em aberto = residuais ≥15 não tratados nem aceitos. Indicadores não substituem julgamento de auditoria.')
+elif page=='Cobertura ISO':
+    iso_catalog.render(s, core.DB)
 elif sections[page]:
     table=sections[page]; df=s[table]; st.subheader(page)
-    if table=='controls': st.info('SoA didática: aplicabilidade, justificativa e situação de implementação. Amostra, não SoA completa. A coluna de avaliação é distinta da implementação.')
-    if table=='requirements': st.info('Checklist de macrotemas; não cobre todos os requisitos ou subcláusulas. A emenda de 2024 deve ser analisada no contexto organizacional.')
+    if table=='controls': st.info('SoA didática: aplicabilidade, justificativa e situação de implementação. Consulte Cobertura ISO para decisões pendentes. A coluna de avaliação é distinta da implementação.')
+    if table=='requirements': st.info('Registros históricos e avaliações detalhadas; consulte Cobertura ISO para o checklist de referência. A emenda de 2024 deve ser analisada no contexto organizacional.')
     if table=='risks':
         display=df.assign(inerente=df.probability*df.impact,residual=df.residual_p*df.residual_i)
         show(display); matrix=pd.crosstab(df.residual_p,df.residual_i).reindex(index=range(5,0,-1),columns=range(1,6),fill_value=0); st.caption('Matriz residual: linhas = probabilidade, colunas = impacto; células = quantidade de riscos. Escala didática 1–5, limiar de prioridade 15.'); st.dataframe(matrix)

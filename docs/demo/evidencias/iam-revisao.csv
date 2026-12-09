@@ -1,0 +1,4 @@
+identidade_ficticia,vinculo,permissao,decisao,comprovacao
+USR-DEMO-01,Ativo,Leitura,Manter,Aprovacao simulada
+USR-DEMO-02,Ativo,Administracao,Revisar,Justificativa pendente
+USR-DEMO-03,Encerrado,Leitura,Revogar,Comprovacao ausente

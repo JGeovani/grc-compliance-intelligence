@@ -9,6 +9,7 @@ import unittest
 import pandas as pd
 import core
 import reporting
+import iso_catalog
 
 class ReportingTests(unittest.TestCase):
     def test_csv_formula_neutralization(self):
@@ -25,6 +26,9 @@ class ReportingTests(unittest.TestCase):
                 manifest=json.loads(archive.read('manifest.json'))
                 self.assertEqual(set(archive.namelist()),set(manifest['files'])|{'manifest.json'})
                 self.assertTrue(manifest['synthetic_data'])
+                self.assertEqual(len(pd.read_csv(BytesIO(archive.read('catalogo-iso.csv')))),93)
+                self.assertEqual(len(pd.read_csv(BytesIO(archive.read('checklist-iso.csv')))),30)
+                self.assertEqual(json.loads(archive.read('cobertura-iso.json')),iso_catalog.coverage(snapshot))
                 for filename,digest in manifest['files'].items():
                     self.assertEqual(hashlib.sha256(archive.read(filename)).hexdigest(),digest)
                 self.assertEqual(json.loads(archive.read('indicadores.json')),core.metrics(snapshot,today))
