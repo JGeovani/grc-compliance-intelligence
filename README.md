@@ -1,12 +1,12 @@
 # GRC Compliance Intelligence — ISO/IEC 27001:2022
 
-**Autor:** Geovani dos Santos | MVP de portfólio (v0.2)
+**Autor:** Geovani dos Santos | MVP de portfólio (v0.3 — em revisão)
 
 Aplicação local para apoiar a manutenção de um SGSI fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e preparação de prompts de IA. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
 
 ## Executar (Windows PowerShell)
 
-Requisitos: Python 3.12 recomendado, internet para instalar dependências. Clone o repositório quando publicado ou extraia o ZIP e abra o PowerShell na pasta que contém `app.py`.
+Requisitos: Python 3.12 recomendado, internet para instalar dependências. Clone o repositório ou extraia o ZIP e abra o PowerShell na pasta que contém `app.py`.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -21,8 +21,9 @@ Linux/macOS: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requir
 ## Módulos
 
 - Dashboard: KPIs/KRIs calculados dos registros atuais.
-- Controles e SoA: 12 exemplos, aplicabilidade, justificativa, implementação, avaliação e responsável.
-- Checklist: 7 macrotemas das cláusulas 4–10, incluindo observação sobre a emenda climática de 2024.
+- Controles e SoA: 12 registros iniciais, aplicabilidade, justificativa, implementação, avaliação e responsável.
+- Cobertura ISO: 93 referências do Anexo A e 30 itens detalhados das cláusulas 4–10; registro de decisões e exportação do catálogo/checklist.
+- Checklist: 7 macrotemas históricos das cláusulas 4–10, incluindo observação sobre a emenda climática de 2024.
 - Riscos: pontuações inerente e residual, matriz 5×5, vínculo com controle, tratamento e status.
 - Documentos: versão, responsável, prazo de revisão e status.
 - Evidências: metadados, referências fictícias, validade, status e vínculo com controles.
@@ -56,7 +57,7 @@ Relacionamentos: controles 1:N evidências; controles 1:N riscos; controles/risc
 | Riscos residuais altos/críticos em aberto | P residual × I residual ≥15, excluindo tratados e aceitos |
 | Adesão a treinamento | Soma de conclusões / soma de metas ×100 |
 | Revisões vencidas | Documentos com revisão anterior à data atual |
-| Macrotemas conformes | Macrotemas conformes / total ×100 |
+| Macrotemas históricos conformes | Macrotemas históricos conformes / total histórico ×100 |
 
 Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–9 moderado, 10–14 elevado, 15–25 alto/crítico. Não é uma escala prescrita pela ISO. Aceite formal, avaliação da efetividade e suficiência de evidências exigem revisão humana. Percentuais não constituem nota de certificação.
 
@@ -70,16 +71,16 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte inclui 16 testes de backend/exportação e 2 smoke tests de interface (exigem Streamlit). O arquivo `test-results.txt` registra a execução realizada durante a criação do pacote. A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte inclui 21 testes de backend/exportação/catálogo e 3 testes de interface (exigem Streamlit). O arquivo `test-results.txt` registra a execução realizada durante a criação do pacote. A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
-- Amostra didática de 12 controles e 7 macrotemas; não representa os 93 controles ou todas as subcláusulas. Os textos são paráfrases curtas, não cópia da norma. Uma SoA completa exige avaliação de todos os controles de referência, controles adicionais necessários, justificativas e escopo real.
+- Catálogo didático de 93 referências e 30 itens detalhados; a base inicial possui 12 decisões de aplicabilidade e 7 macrotemas históricos. Os demais controles permanecem pendentes, não não aplicáveis. Os itens detalhados não são automaticamente avaliados a partir dos macrotemas. Os textos são paráfrases curtas, não cópia da norma. Uma SoA completa exige avaliação de todos os controles de referência, controles adicionais necessários, justificativas e escopo real.
 - A emenda de 2024 é sinalizada no checklist, sem avaliação integral.
 - Evidências são referências fictícias; não há upload, verificação de conteúdo ou cadeia de custódia. Um registro validado não comprova sozinho a efetividade de um controle.
 - Não há autenticação, RBAC, criptografia aplicada, armazenamento seguro de anexos, aprovação formal de riscos ou log inviolável. Uso local, individual e sintético. Não publicar com dados sensíveis.
 - IA generativa: apenas geração de prompt; sem integração a API, inferência ou validação automática. Próxima etapa: integração opcional com LLM e avaliação de saídas com supervisão humana.
-- Próximas versões: aprofundar o catálogo com referência normativa licenciada; expandir requisitos, vincular documentos e treinamentos a controles, adicionar aprovação de riscos, testar interface e implantar ambiente demonstrativo isolado.
+- Próximas versões: revisar o catálogo contra referência normativa licenciada; vincular documentos e treinamentos a controles, adicionar aprovação de riscos e implantar ambiente demonstrativo isolado.
 
 ## Referências oficiais
 
@@ -96,4 +97,8 @@ O workflow `.github/workflows/ci.yml` executa testes em Python 3.12 para pushes,
 
 ## Exportação para revisão
 
-Na seção Histórico e exportação, o pacote ZIP reúne tabelas do SGSI, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
+Na seção Histórico e exportação, o pacote ZIP reúne tabelas do SGSI, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
+
+## Dossiê sintético e demonstração
+
+Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. Não são anexados nem validados automaticamente pelo aplicativo. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
