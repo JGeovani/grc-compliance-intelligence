@@ -45,7 +45,7 @@ Não é segregação formal de aprovação de riscos. O analista pode alterar os
 - Gate antes de carregar banco ISMS; deny by default; Gateway verifica a sessão e o papel a cada chamada. Nenhum papel definido via formulário.
 - Coluna actor adicionada à tabela changes por migração idempotente, sem alterar registros anteriores. Eventos locais de segurança registram login, saída, expiração e negação; sem senhas/tokens. Histórico não inviolável.
 - Bind 127.0.0.1, CORS/XSRF habilitados, static serving desligado, detalhes de erro ocultos por configuração. HTTP local somente, não publicar na internet. O operador pode sobrescrever a configuração; verificar comando e endereço efetivo.
-- Não há upload, autenticação federada, MFA, criptografia do SQLite, TLS remoto, log externo, rate limit distribuído ou validação de produção. Arquivos de download já entregues não podem ser revogados. Processos locais/OS confiáveis podem contornar a aplicação.
+- O upload limita-se ao vault sintético criptografado. Não há autenticação federada, MFA, criptografia do SQLite, TLS remoto, log externo, rate limit distribuído ou validação de produção. Arquivos de download já entregues não podem ser revogados. Processos locais/OS confiáveis podem contornar a aplicação.
 
 ## Manual Security Acceptance
 Teste leitor, analista e admin em sessões separadas. Verifique acesso anônimo, escrita negada, ausência de exportações ISMS para não admins, eventos e ator de uma alteração, logout, revogação e preservação do banco. CI testa lógica de autorização e interface; não certifica segurança. Veja [Threat Modeling](THREAT_MODEL.md).
@@ -61,3 +61,7 @@ See [English Technical Naming Standard](TERMINOLOGY.md). UI labels are translate
 ## DevSecOps Security Pipeline
 
 See [DevSecOps Guide](DEVSECOPS.md) for scope, security gates, evidence retention, triage and repository rules. Scanners do not replace manual security review or runtime testing. Raw potential secrets are not published as workflow artifacts.
+
+## Secure Evidence Management
+
+See [Secure Evidence Guide](EVIDENCE_SECURITY.md). Attachment bytes are encrypted; metadata, authentication database and other ISMS data are not. Custody events are keyed and linked, but rollback and tail truncation require external anchoring to detect reliably.

@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.5.0 — In development
+- Secure Evidence Management: synthetic text uploads, strict file validation, quotas, server-side ownership checks, AES-256-GCM encrypted BLOBs, SHA-256 verification, explicit offline key provisioning and HMAC-linked custody events.
+- Thirteen evidence security tests and viewer navigation assertion; no change to legacy evidence records or report contracts.
+- Previous SQL remediation passed all three DevSecOps jobs and functional CI.
 - Initial SAST triage: four B608 alerts addressed with fixed SQL statements and parameter binding; two additional regression tests. No scanner exclusions added for these alerts.
 - DevSecOps workflow: Bandit SAST, pip-audit SCA, checksum-verified Gitleaks secret scanning, weekly scheduled scans and short-lived evidence artifacts.
 - Pinned scanner versions and GitHub Action commit references; fail on findings or incomplete scans, no automatic vulnerability exceptions.

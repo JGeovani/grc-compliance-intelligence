@@ -9,6 +9,7 @@ import ai_ui
 import auth_ui
 import security
 import terminology
+import evidence_ui
 from secure_store import Gateway
 
 st.set_page_config(page_title='GRC Compliance Intelligence',page_icon='🛡️',layout='wide')
@@ -19,8 +20,8 @@ gateway.initialize()
 st.title('GRC Compliance Intelligence')
 st.caption('ISO/IEC 27001:2022 • Synthetic ISMS • Portfolio by Geovani dos Santos')
 st.sidebar.warning('Educational environment. Do not enter real or confidential data.')
-sections={'Dashboard':None,'Controls & SoA':'controls','Requirements Checklist':'requirements','ISO Coverage':None,'Risk Matrix':'risks','Documents & Policies':'documents','Evidence':'evidence','Action Plans':'actions','Security Awareness':'awareness','Intelligence & Alerts':None,'GRC Assistant':None,'Audit Trail & Exports':None}
-visible=[name for name in sections if (name!='GRC Assistant' or 'ai' in permissions) and (name!='Audit Trail & Exports' or 'audit' in permissions)]
+sections={'Dashboard':None,'Controls & SoA':'controls','Requirements Checklist':'requirements','ISO Coverage':None,'Risk Matrix':'risks','Documents & Policies':'documents','Evidence':'evidence','Secure Evidence Management':None,'Action Plans':'actions','Security Awareness':'awareness','Intelligence & Alerts':None,'GRC Assistant':None,'Audit Trail & Exports':None}
+visible=[name for name in sections if (name!='Secure Evidence Management' or 'evidence_read' in permissions) and (name!='GRC Assistant' or 'ai' in permissions) and (name!='Audit Trail & Exports' or 'audit' in permissions)]
 page=st.sidebar.radio('Modules',visible)
 s=gateway.snapshot(); today=date.today().isoformat()
 labels=terminology.COLUMN_LABELS
@@ -43,6 +44,9 @@ if page=='Dashboard':
 elif page=='GRC Assistant':
     gateway.require('ai')
     ai_ui.render()
+elif page=='Secure Evidence Management':
+    gateway.require('evidence_read')
+    evidence_ui.render(gateway,s,permissions)
 elif page=='ISO Coverage':
     iso_catalog.render(s, gateway, permissions)
 elif sections[page]:

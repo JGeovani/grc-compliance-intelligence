@@ -24,3 +24,7 @@ data/auth.db*
 # Local security tooling and reports
 .security-venv/
 security-reports/
+
+# Evidence encryption keys and local evidence backups
+*.key
+data/evidence.key*

@@ -32,6 +32,7 @@ A v0.5 exige conta provisionada pelo CLI, sessão autenticada e RBAC. Sem creden
 - Risk Matrix: pontuações inerente e residual, matriz 5×5, vínculo com controle, tratamento e status.
 - Documents & Policies: versão, responsável, prazo de revisão e status.
 - Evidence: metadados, referências fictícias, validade, status e vínculo com controles.
+- Secure Evidence Management: role-scoped synthetic text attachments, AES-GCM, SHA-256 and keyed custody events.
 - Action Plans: achados, ações, responsáveis, prazos, vínculos e verificação de encerramento.
 - Security Awareness: campanhas, público, meta e conclusões.
 - Intelligence & Alerts: regras determinísticas e geração de prompt para revisão externa.
@@ -83,8 +84,8 @@ Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os t
 
 - Catálogo didático de 93 referências e 30 itens detalhados; a base inicial possui 12 decisões de aplicabilidade e 7 macrotemas históricos. Os demais controles permanecem pendentes, não não aplicáveis. Os itens detalhados não são automaticamente avaliados a partir dos macrotemas. Os textos são paráfrases curtas, não cópia da norma. Uma SoA completa exige avaliação de todos os controles de referência, controles adicionais necessários, justificativas e escopo real.
 - A emenda de 2024 é sinalizada no checklist, sem avaliação integral.
-- Evidências são referências fictícias; não há upload, verificação de conteúdo ou cadeia de custódia. Um registro validado não comprova sozinho a efetividade de um controle.
-- Autenticação local e RBAC implementados nesta branch; ainda não há criptografia aplicada, armazenamento seguro de anexos, aprovação formal de riscos ou log inviolável. Uso local, individual e sintético. Não publicar com dados sensíveis.
+- Evidências são referências fictícias; o catálogo legado usa referências; o vault separado oferece upload sintético, integridade e cadeia de custódia limitada. Um registro validado não comprova sozinho a efetividade de um controle.
+- Autenticação local e RBAC implementados nesta branch; the evidence vault encrypts attachment bytes only; formal risk approval, whole-database encryption and tamper-proof logs remain out of scope. Uso local, individual e sintético. Não publicar com dados sensíveis.
 - IA generativa: integração local opcional com Ollama; validação estrutural e de trechos não garante qualidade semântica. Dois experimentos locais foram realizados; a avaliação é restrita às três evidências sintéticas, com uma repetição por abordagem. Recomendações exigem revisão humana. Não há garantia de imunidade a prompt injection.
 - Próximas versões: revisar o catálogo contra referência normativa licenciada; vincular documentos e treinamentos a controles, adicionar aprovação de riscos e implantar ambiente demonstrativo isolado.
 
@@ -149,4 +150,8 @@ The [Security workflow](.github/workflows/security.yml) runs SAST (Bandit), SCA 
 
 ## Application Security — v0.5
 
-v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Encryption and secure attachments remain planned. The DevSecOps pipeline is configured; scan results and repository merge enforcement require separate verification.
+v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Secure Evidence Management adds encrypted synthetic attachments and a keyed custody chain; whole-database encryption and external anchoring remain out of scope. The DevSecOps pipeline is configured; scan results and repository merge enforcement require separate verification.
+
+## Secure Evidence Management
+
+See [Secure Evidence Guide](docs/EVIDENCE_SECURITY.md) for local key provisioning, supported files, access control, custody and backup requirements. Attachments are excluded from the existing review package and AI analyzer. Never upload real evidence.

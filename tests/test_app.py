@@ -67,6 +67,7 @@ class AppTests(unittest.TestCase):
         self.at.session_state["_grc_session"]=self.store.login("test-viewer","test-password-only-123")
         self.at.run()
         self.assertFalse(self.at.exception)
+        self.assertNotIn("Secure Evidence Management",self.at.sidebar.radio[0].options)
         self.assertNotIn("GRC Assistant",self.at.sidebar.radio[0].options)
         self.assertNotIn("Audit Trail & Exports",self.at.sidebar.radio[0].options)
         self.at.sidebar.radio[0].set_value("Controls & SoA").run()

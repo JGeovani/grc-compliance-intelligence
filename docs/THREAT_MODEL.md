@@ -55,3 +55,17 @@ SEC-08: reject malformed writes without modifying records or audit history. SEC-
 ## Software Supply Chain Security
 
 SEC-10: scan application Python source for medium/high severity issues; audit resolved runtime dependencies for known vulnerabilities; scan reachable Git history and checked-out files for secrets. Fail on findings or incomplete scans. Use least-privilege workflow tokens and pinned Action commits. See [DevSecOps Guide](DEVSECOPS.md). Residual risk remains open until enforcement and review; automated scanning does not prove absence of vulnerabilities or compromised dependencies.
+
+## Evidence Vault Threats
+
+New flows: F10 authorized browser upload -> validation -> encrypted BLOB; F11 offline key file -> vault; F12 verified download -> authorized admin; F13 custody event -> keyed local chain. Key and database are distinct assets; the operator and process remain trusted.
+
+| ID | STRIDE | Threat | Initial risk | Security control | Residual estimate | Status |
+|---|---|---|---:|---|---:|---|
+| TM-14 | T/D | Malformed or oversized attachment, traversal | 4×4=16 | UTF-8 allowlist, no filename paths, quotas, no rendering | 2×4=8 | Implemented; malware screening absent |
+| TM-15 | I/E | Unauthorized attachment access | 4×5=20 | Gateway permissions, analyst ownership, admin download | 2×5=10 | Implemented; local process trusted |
+| TM-16 | T/I | Ciphertext or metadata modification/exposure | 4×5=20 | AES-GCM, unique nonce, authenticated metadata, SHA-256 | 2×5=10 | Implemented; metadata plaintext |
+| TM-17 | R/T | Custody history modification or rollback | 4×4=16 | HMAC-linked events, inventory checks, atomic transactions | 3×4=12 | Partial; no external anchor |
+| TM-18 | I/D | Key exposure or loss | 4×5=20 | Offline random key, exclusive creation, ACLs and separate backups | 3×5=15 | Open; operator controls and rotation needed |
+
+SEC-11: synthetic-only authorized uploads; SEC-12: authenticated encryption and digest verification before release; SEC-13: ownership checks and keyed custody verification; SEC-14: explicit key provisioning and limits. See [Secure Evidence Guide](EVIDENCE_SECURITY.md).

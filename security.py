@@ -11,8 +11,8 @@ from pathlib import Path
 
 AUTH_DB=Path(os.environ.get("GRC_AUTH_DB_PATH",Path(__file__).parent/"data"/"auth.db"))
 ROLES={"viewer":frozenset({"read"}),
-       "analyst":frozenset({"read","write","ai"}),
-       "admin":frozenset({"read","write","ai","export","audit"})}
+       "analyst":frozenset({"read","write","ai","evidence_read","evidence_upload"}),
+       "admin":frozenset({"read","write","ai","export","audit","evidence_read","evidence_upload","evidence_download"})}
 ITERATIONS=600_000
 IDLE=15*60
 ABSOLUTE=8*60*60
