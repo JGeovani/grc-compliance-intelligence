@@ -22,9 +22,9 @@ def csv(df,name): st.download_button('Exportar CSV',reporting.safe_csv(df),name+
 def pct(x): return 'N/D' if x is None else f'{x:.1f}%'
 if page=='Dashboard':
     st.subheader('Visão executiva')
-    st.info('Indicadores dos registros cadastrados. Consulte Cobertura ISO para verificar o catálogo completo e as decisões pendentes. Os indicadores representam somente o cenário didático, não a conformidade integral com a norma.')
+    st.info('Indicadores dos registros cadastrados. Consulte Cobertura ISO para verificar o catálogo completo e as decisões pendentes. A métrica de macrotemas históricos usa somente as sete avaliações originais; os itens detalhados têm cobertura independente. Os indicadores representam somente o cenário didático, não a conformidade integral com a norma.')
     m=core.metrics(s)
-    for cols, vals in [(st.columns(4), [('Controles conformes',pct(m['compliance'])),('Cobertura da avaliação',pct(m['coverage'])),('Cobertura de evidências válidas',pct(m['evidence'])),('Ações atrasadas',m['overdue'])]),(st.columns(4), [('Riscos altos/críticos em aberto',m['critical']),('Adesão a treinamento',pct(m['training'])),('Revisões vencidas',m['docs_overdue']),('Requisitos cadastrados conformes',pct(m['req_compliance']))])]:
+    for cols, vals in [(st.columns(4), [('Controles conformes',pct(m['compliance'])),('Cobertura da avaliação',pct(m['coverage'])),('Cobertura de evidências válidas',pct(m['evidence'])),('Ações atrasadas',m['overdue'])]),(st.columns(4), [('Riscos altos/críticos em aberto',m['critical']),('Adesão a treinamento',pct(m['training'])),('Revisões vencidas',m['docs_overdue']),('Macrotemas históricos conformes',pct(m['req_compliance']))])]:
         for col,(label,value) in zip(cols,vals): col.metric(label,value)
     a=s['controls'].query('applicable==1'); st.subheader('Situação dos controles aplicáveis'); st.bar_chart(a.assessment.value_counts())
     st.subheader('Pendências prioritárias'); show(core.alerts(s))
