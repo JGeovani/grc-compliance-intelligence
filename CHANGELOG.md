@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.4.0 — em revisão
+## 0.4.0 — engenharia integrada; release pendente de homologação
 - Assistente de GRC com baseline determinística e integração opcional com Ollama local.
 - Análise de três evidências sintéticas, esquema JSON, verificação literal de trechos e revisão humana em sessão.
 - Limites de entrada/saída e tokens, consentimento explícito, exportação JSON e testes com transporte simulado.
 
 - Benchmark CLI com referência sintética, classificação humana, métricas e sete testes adicionais.
+
+- CI do PR #6: 45/45 testes aprovados; integração à main. Inferência real e avaliação semântica ainda pendentes.
 
 ## 0.3.0 — 2026-12-09
 - Catálogo com 93 referências e 30 itens detalhados; avaliações pendentes explícitas.

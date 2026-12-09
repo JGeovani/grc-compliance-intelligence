@@ -1,4 +1,4 @@
-# AI-powered GRC — v0.4 (em revisão)
+# AI-powered GRC — v0.4 (engenharia integrada)
 
 ## Executar
 O modo Regras funciona sem instalar modelos. Para usar IA generativa real, instale Ollama (https://ollama.com/download/windows) e baixe um dos modelos locais permitidos:
