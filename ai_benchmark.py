@@ -15,9 +15,9 @@ GOLD = {
 
 
 def collect(engine, model=ai_grc.MODELS[0], consent=False, repeats=1):
-    if engine not in ("rules","ollama") or type(repeats) is not int or not 1<=repeats<=3:
+    if engine not in ("rules","ollama","hybrid") or type(repeats) is not int or not 1<=repeats<=3:
         raise ValueError("Motor ou número de repetições inválido.")
-    if engine=="ollama" and consent is not True:
+    if engine in ("ollama","hybrid") and consent is not True:
         raise ValueError("Autorize explicitamente as chamadas locais.")
     rows=[]
     for i in range(1,repeats+1):
@@ -27,11 +27,13 @@ def collect(engine, model=ai_grc.MODELS[0], consent=False, repeats=1):
                 report=ai_grc.analyze(evidence,engine,model,consent=consent)
                 row.update(status="ok",report=report,
                            labels=[None for _ in report["result"]["findings"]])
+                if engine=="hybrid":
+                    row["recommendation_reviews"]=[None for _ in report["result"]["findings"]]
             except (ValueError,OSError,ai_grc.http.client.HTTPException) as exc:
-                row.update(status="error",error_type=type(exc).__name__)
+                row.update(status="error",error_type=type(exc).__name__,error_code=getattr(exc,"code", "LOCAL_OR_VALIDATION_ERROR"))
             rows.append(row)
     return {"schema_version":1,"created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
-            "engine":engine,"model":model if engine=="ollama" else None,
+            "engine":engine,"model":model if engine in ("ollama","hybrid") else None,
             "repeats":repeats,"rows":rows}
 
 
@@ -47,7 +49,7 @@ def baseline():
 
 
 def score(data):
-    if data.get("schema_version")!=1 or data.get("engine") not in ("rules","ollama"):
+    if data.get("schema_version")!=1 or data.get("engine") not in ("rules","ollama","hybrid"):
         raise ValueError("Formato de benchmark inválido.")
     repeats=data.get("repeats")
     if type(repeats) is not int or not 1<=repeats<=3:
@@ -59,6 +61,7 @@ def score(data):
     tp=fp=fn=errors=pending=0
     latencies=[]
     tokens=[]
+    rec_accepted=rec_rejected=rec_pending=0
     for row in rows:
         case=row.get("case")
         repeat=row.get("repeat")
@@ -83,6 +86,13 @@ def score(data):
             raise ValueError("Uma classificação por achado é obrigatória.")
         if any(x is not None and x not in (*GOLD[case],"FP") for x in labels):
             raise ValueError("Classificação desconhecida.")
+        if data["engine"]=="hybrid":
+            reviews=row.get("recommendation_reviews")
+            if not isinstance(reviews,list) or len(reviews)!=len(findings) or any(x not in (None,"accept","reject") for x in reviews):
+                raise ValueError("Classificação de recomendações inválida.")
+            rec_accepted+=reviews.count("accept")
+            rec_rejected+=reviews.count("reject")
+            rec_pending+=reviews.count(None)
         latencies.append(report["elapsed_ms"])
         usage=report.get("usage") or {}
         if "prompt_eval_count" in usage and "eval_count" in usage:
@@ -103,14 +113,19 @@ def score(data):
             "recall":ratio(tp,tp+fn) if complete else None,
             "f1":ratio(2*tp,2*tp+fp+fn) if complete else None,
             "median_latency_ms":statistics.median(latencies) if latencies else None,
-            "total_reported_tokens":sum(tokens) if tokens else None}
+            "total_reported_tokens":sum(tokens) if tokens else None,
+            **({"fact_origin":"rules","recommendation_origin":"llm_selection",
+                "recommendations_accepted":rec_accepted,"recommendations_rejected":rec_rejected,
+                "recommendations_pending":rec_pending,
+                "recommendation_acceptance":ratio(rec_accepted,rec_accepted+rec_rejected) if rec_pending==0 else None}
+               if data["engine"]=="hybrid" else {})}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     commands=parser.add_subparsers(dest="command",required=True)
     run=commands.add_parser("run")
-    run.add_argument("--engine",choices=("rules","ollama"),required=True)
+    run.add_argument("--engine",choices=("rules","ollama","hybrid"),required=True)
     run.add_argument("--model",choices=ai_grc.MODELS,default=ai_grc.MODELS[0])
     run.add_argument("--consent-local",action="store_true")
     run.add_argument("--repeats",type=int,choices=(1,2,3),default=1)

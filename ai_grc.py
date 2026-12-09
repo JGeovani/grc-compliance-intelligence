@@ -119,7 +119,7 @@ def request_payload(fixture, model):
 
 def _local_transport(payload):
     # Endpoint fixo, sem proxy, redirecionamento, credenciais ou URL fornecida pelo usuário.
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=60)
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=120)
     try:
         conn.request("POST","/api/chat",body=json.dumps(payload).encode("utf-8"),
                      headers={"Content-Type":"application/json"})
@@ -138,9 +138,17 @@ def analyze(evidence_id, mode="rules", model=MODELS[0], *, consent=False, transp
     fixture=load_fixture(evidence_id)
     start=time.monotonic()
     usage=None
+    selections=None
     if mode=="rules":
         result=rule_review(fixture)
         engine="Regras determinísticas"
+    elif mode=="hybrid":
+        if consent is not True:
+            raise ValueError("Autorize o envio ao serviço local antes da análise.")
+        import ai_hybrid
+        result,raw,selections=ai_hybrid.review(fixture,model,transport)
+        engine="Hybrid / "+model
+        usage={k:raw[k] for k in ("prompt_eval_count","eval_count") if type(raw.get(k)) is int and raw[k]>=0}
     elif mode=="ollama":
         if consent is not True:
             raise ValueError("Autorize o envio ao serviço local antes da análise.")
@@ -162,7 +170,8 @@ def analyze(evidence_id, mode="rules", model=MODELS[0], *, consent=False, transp
     return {"evidence_id":fixture["id"],"control":fixture["control"],
             "evidence_sha256":fixture["sha256"],"engine":engine,
             "elapsed_ms":round((time.monotonic()-start)*1000),
-            "usage":usage,"result":result,"review":"Pendente"}
+            "usage":usage,"result":result,"review":"Pendente",
+            **({"fact_origin":"rules","recommendation_origin":"llm_selection","selections":selections} if selections is not None else {})}
 
 
 def human_review(report, decision, notes):

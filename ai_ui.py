@@ -12,12 +12,12 @@ def render():
     st.caption("Controle: "+fixture["control"]+" | SHA-256: "+fixture["sha256"])
     with st.expander("Inspecionar conteúdo enviado ao analisador"):
         st.code(fixture["source"],language="text")
-    mode=st.radio("Modo de análise",["Regras (sem IA)","LLM local (Ollama)"],key="ai_mode")
+    mode=st.radio("Modo de análise",["Regras (sem IA)","Híbrido (Ollama + regras)","LLM local (experimental)"],key="ai_mode")
     consent=False
     model=ai_grc.MODELS[0]
-    if mode=="LLM local (Ollama)":
+    if mode!="Regras (sem IA)":
         model=st.selectbox("Modelo local",ai_grc.MODELS,key="ai_model")
-        st.caption("Endpoint fixo 127.0.0.1:11434; no servidor onde o Streamlit executa. Configure Ollama em modo local, sem serviços de nuvem. Limite de geração: 900 tokens. Nenhum envio automático.")
+        st.caption("Endpoint fixo 127.0.0.1:11434; no servidor onde o Streamlit executa. Configure Ollama em modo local, sem serviços de nuvem. Limite de geração: 400 tokens no modo híbrido, 900 no experimental. Nenhum envio automático.")
         consent=st.checkbox("Autorizo enviar somente a amostra sintética acima ao Ollama local.",key="ai_consent_"+evidence_id+"_"+model)
     signature=(evidence_id,mode,model,fixture["sha256"])
     if st.session_state.get("ai_signature")!=signature:
@@ -27,16 +27,19 @@ def render():
         st.session_state.pop("ai_report",None)
         try:
             with st.spinner("Executando análise..."):
-                st.session_state["ai_report"]=ai_grc.analyze(evidence_id,"rules" if mode=="Regras (sem IA)" else "ollama",model,consent=consent)
-        except (ValueError,OSError,TimeoutError,ai_grc.http.client.HTTPException):
-            st.error("Não foi possível validar a análise. Confira o serviço local e o modelo ou use o modo de regras. Nenhum registro do SGSI foi alterado.")
+                st.session_state["ai_report"]=ai_grc.analyze(evidence_id,{"Regras (sem IA)":"rules","Híbrido (Ollama + regras)":"hybrid","LLM local (experimental)":"ollama"}[mode],model,consent=consent)
+        except (ValueError,OSError,TimeoutError,ai_grc.http.client.HTTPException) as exc:
+            st.error("Não foi possível validar a análise. Confira o serviço local e o modelo ou use o modo de regras. Nenhum registro do SGSI foi alterado. Código: "+getattr(exc,"code","LOCAL_OR_VALIDATION_ERROR"))
     report=st.session_state.get("ai_report")
     if report is None:
         return
     st.caption(f"Motor: {report['engine']} | Latência: {report['elapsed_ms']} ms")
     if report["usage"] is not None:
         st.caption("Tokens informados pelo modelo: "+json.dumps(report["usage"]))
-    st.info("Trechos são verificados literalmente; interpretações e recomendações ainda podem estar incorretas.")
+    if report.get("fact_origin")=="rules":
+        st.info("Modo híbrido: fatos e prioridades calculados por regras; o LLM apenas seleciona ações predefinidas. Revise a adequação das sugestões.")
+    else:
+        st.info("Trechos são verificados literalmente; interpretações e recomendações ainda podem estar incorretas.")
     for finding in report["result"]["findings"]:
         st.text("Prioridade sugerida: "+finding["priority"])
         st.text("Trecho: "+finding["excerpt"])

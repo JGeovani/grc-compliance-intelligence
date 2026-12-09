@@ -12,3 +12,8 @@ data/*.db*
 *.db-*
 *.pyc
 exports/
+
+# Relatórios de benchmark local; não publicar inadvertidamente
+baseline-v04*.json
+ollama-v04*.json
+hybrid-v04*.json

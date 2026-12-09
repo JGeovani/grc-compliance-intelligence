@@ -111,3 +111,6 @@ Modo determinístico offline ou integração opcional com Ollama local, usando e
 ## Dossiê sintético e demonstração
 
 Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. O Assistente de GRC pode analisar três arquivos de evidências do catálogo fechado, mas não valida automaticamente sua efetividade nem aceita anexos arbitrários. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
+
+### Otimização híbrida (em revisão)
+Fatos e cálculos determinísticos, seleção de ações autorizadas pelo LLM, diagnóstico de erros e avaliação separada das recomendações. Veja [rodada inicial](docs/experiments/round-01.md) e [guia](docs/AI.md).
