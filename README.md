@@ -72,7 +72,7 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte teve 45 testes aprovados na [CI do PR #6](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48327954600), incluindo 13 testes de IA, sete testes de benchmark e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A suíte anterior teve 45 testes aprovados na [CI do PR #6](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48327954600), incluindo 13 testes de IA, sete testes de benchmark e um teste adicional de interface (exige Streamlit). O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
@@ -111,3 +111,6 @@ Modo determinístico offline ou integração opcional com Ollama local, usando e
 ## Dossiê sintético e demonstração
 
 Consulte [docs/demo/README.md](docs/demo/README.md) para a política de segurança, procedimento IAM, amostras de evidência e o exercício de tratamento de desvio. Os arquivos são exemplos estáticos ligados aos identificadores fictícios iniciais. O Assistente de GRC pode analisar três arquivos de evidências do catálogo fechado, mas não valida automaticamente sua efetividade nem aceita anexos arbitrários. O pacote de revisão exporta registros e metadados, não os arquivos do dossiê. Consulte os resultados atuais da CI na aba Actions.
+
+### Otimização híbrida (em revisão; 53 testes previstos)
+Fatos e cálculos determinísticos, seleção de ações autorizadas pelo LLM, diagnóstico de erros e avaliação separada das recomendações. Veja [rodada inicial](docs/experiments/round-01.md) e [guia](docs/AI.md).

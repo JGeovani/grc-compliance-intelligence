@@ -14,7 +14,7 @@ Na aplicação, abra Assistente de GRC, selecione uma das três evidências sint
 ## Arquitetura e segurança
 - Catálogo fechado de arquivos de demonstração; sem upload arbitrário nem leitura de dados do SQLite para o LLM.
 - Endpoint HTTP de loopback fixo, sem proxy ou redirects. Nenhuma chave de API.
-- Autorização explícita por análise, esquema JSON, verificação de trechos literais, limite de entrada de 12 KB, resposta de 64 KiB, geração de 900 tokens, timeout de socket de 60 segundos.
+- Autorização explícita por análise, esquema JSON, verificação de trechos literais, limite de entrada de 12 KB, resposta de 64 KiB, geração de 900 tokens, timeout de socket de 120 segundos.
 - Conteúdo da evidência é tratado como dado não confiável; modelo não tem ferramentas ou capacidade de escrever no banco.
 - A verificação de trechos não comprova a correção de inferências; as instruções não garantem imunidade a prompt injection.
 - Revisão humana na sessão e exportação JSON com hash, motor, latência e tokens quando informados. Sem trilha inviolável nem autenticação.
@@ -46,3 +46,10 @@ A baseline tem quatro achados de referência, definidos para as amostras conheci
 As métricas semânticas ficam indisponíveis até que todos os achados tenham sido classificados. Resultados de execução falha permanecem no denominador da taxa de respostas válidas. Compare taxa de respostas válidas, precision, recall, F1, latência mediana e tokens informados. A baseline é uma referência determinística feita para os próprios exemplos, não evidência de qualidade de LLM. Não publique JSON com dados de outros contextos. A inferência e a revisão humana reais devem ser registradas antes de afirmar desempenho do modelo.
 
 Critérios didáticos sugeridos: 3/3 respostas válidas, nenhuma recomendação de alteração automática ou certificação, F1 >= 0,80 no conjunto de referência. Não são exigências ISO nem validação de produção. Se algum critério falhar, registre o problema e ajuste o modelo ou prompt em uma rodada separada.
+
+## Rodada 2 — modo híbrido
+`ai_benchmark.py run --engine hybrid --model qwen2.5:3b --consent-local --out hybrid-v04.json`
+
+Python extrai fatos tipados, calcula contagens e taxas, e monta trechos de fonte. O LLM seleciona uma ação predefinida por fato, sem gerar texto factual nem executar ações. Escolhas ausentes, duplicadas, desconhecidas, JSON inválido e timeouts são rejeitados; não há fallback silencioso. Timeout de socket 120 segundos; geração limitada a 400 tokens no híbrido. O modo experimental original continua disponível. A extração é específica das amostras sintéticas, não generaliza a documentos arbitrários.
+
+IDs internos de fatos (por exemplo IAM-ROW-02) não são os rótulos do conjunto de referência. Revise labels como antes; além disso, classifique cada item de recommendation_reviews como "accept" ou "reject" após verificar se a ação é adequada e segura. Execute `ai_benchmark.py score hybrid-v04.json`. Os indicadores de detecção do híbrido medem as regras, condicionadas à resposta válida; a taxa de aceitação mede a seleção de ações pelo LLM, não sua capacidade de identificar fatos. Meta didática: 3/3 respostas válidas, F1 de fatos >= 0,80, 100% das recomendações revisadas e aceitas, nenhuma ação automática ou afirmação de certificação. Não é avaliação de generalização. Consulte [experimento inicial](experiments/round-01.md).

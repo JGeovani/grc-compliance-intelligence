@@ -9,6 +9,8 @@
 
 - CI do PR #6: 45/45 testes aprovados; integração à main. Inferência real e avaliação semântica ainda pendentes.
 
+- Otimização híbrida e diagnóstico de falhas; 8 testes adicionais previstos; nova homologação pendente.
+
 ## 0.3.0 — 2026-12-09
 - Catálogo com 93 referências e 30 itens detalhados; avaliações pendentes explícitas.
 - Preservação dos registros existentes, sem migração destrutiva.
