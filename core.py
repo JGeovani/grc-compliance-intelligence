@@ -35,6 +35,9 @@ def init(path=DB, today=None):
     d=lambda n:(today+timedelta(days=n)).isoformat()
     with connect(path) as c:
         c.executescript(SCHEMA)
+        c.execute('BEGIN IMMEDIATE')
+        if 'actor' not in [r[1] for r in c.execute('PRAGMA table_info(changes)')]:
+            c.execute('ALTER TABLE changes ADD COLUMN actor TEXT')
         if c.execute('SELECT count(*) FROM controls').fetchone()[0]: return
         controls=[
         ('A.5.1','Organizacional','Diretrizes de segurança','Política interna necessária','Sim','Conforme','GRC'),
@@ -63,7 +66,7 @@ def read(table,path=DB):
     if table not in TABLES+['changes']: raise ValueError('Tabela inválida')
     with connect(path) as c: return pd.read_sql_query(f'SELECT * FROM {table} ORDER BY id',c)
 
-def save(table, row, path=DB):
+def save(table, row, path=DB, *, actor=None):
     import json
     if table not in TABLES: raise ValueError('Tabela inválida')
     with connect(path) as c:
@@ -76,7 +79,7 @@ def save(table, row, path=DB):
         old=c.execute(f'SELECT * FROM {table} WHERE id=?',(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
         c.execute(f'INSERT INTO {table} ({",".join(cols)}) VALUES ({",".join("?" for _ in cols)}) ON CONFLICT(id) DO UPDATE SET '+','.join(f'{k}=excluded.{k}' for k in cols if k!='id'),[row[k] for k in cols])
-        c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data) VALUES (?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False)))
+        c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
 
 def snapshot(path=DB):
     # Uma transação de leitura garante consistência entre as tabelas.

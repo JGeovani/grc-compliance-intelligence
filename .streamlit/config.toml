@@ -1,4 +1,11 @@
-[theme]
-primaryColor = "#0F766E"
+[server]
+address = "127.0.0.1"
+enableCORS = true
+enableXsrfProtection = true
+enableStaticServing = false
+
 [browser]
 gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"

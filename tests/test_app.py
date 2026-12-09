@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import core
+import security
 try:
     from streamlit.testing.v1 import AppTest
 except ImportError:
@@ -15,7 +16,13 @@ class AppTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         db_patch = patch.object(core, 'DB', Path(self.tmp.name)/'test.db')
         db_patch.start(); self.addCleanup(db_patch.stop)
+        self.store=security.AuthStore(Path(self.tmp.name)/'auth.db')
+        self.store.provision(); self.store.add_user('test-admin','admin','test-password-only-123')
+        auth_patch=patch.object(security,'AUTH_DB',self.store.path)
+        auth_patch.start(); self.addCleanup(auth_patch.stop)
         self.at=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=30)
+
+        self.at.session_state['_grc_session']=self.store.login('test-admin','test-password-only-123')
 
     def test_dashboard(self):
         self.at.run()
@@ -47,3 +54,21 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.session_state["ai_report"]["engine"],"Regras determinísticas")
         self.assertEqual(len(self.at.session_state["ai_report"]["result"]["findings"]),2)
+
+    def test_anonymous_gate(self):
+        self.at.session_state["_grc_session"]=None
+        self.at.run()
+        self.assertFalse(self.at.exception)
+        self.assertFalse(self.at.metric)
+        self.assertFalse((Path(self.tmp.name)/"test.db").exists())
+
+    def test_viewer_ui(self):
+        self.store.add_user("test-viewer","viewer","test-password-only-123")
+        self.at.session_state["_grc_session"]=self.store.login("test-viewer","test-password-only-123")
+        self.at.run()
+        self.assertFalse(self.at.exception)
+        self.assertNotIn("Assistente de GRC",self.at.sidebar.radio[0].options)
+        self.assertNotIn("Histórico e exportação",self.at.sidebar.radio[0].options)
+        self.at.sidebar.radio[0].set_value("Controles e SoA").run()
+        self.assertFalse(self.at.exception)
+        self.assertFalse(any(b.label=="Salvar registro" for b in self.at.button))

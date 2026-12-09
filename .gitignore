@@ -17,3 +17,6 @@ exports/
 baseline-v04*.json
 ollama-v04*.json
 hybrid-v04*.json
+
+# Auth DB and backups must not be committed
+data/auth.db*

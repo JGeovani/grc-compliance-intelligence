@@ -1,6 +1,6 @@
 # GRC Compliance Intelligence — ISO/IEC 27001:2022
 
-**Autor:** Geovani dos Santos | MVP de portfólio (v0.4.0 — AI-powered GRC)
+**Autor:** Geovani dos Santos | MVP de portfólio (v0.5 — Application Security em desenvolvimento)
 
 Aplicação local para apoiar a manutenção de um SGSI fictício de uma prestadora de serviços digitais. Demonstra GRC, análise de dados, automação e análise assistida opcional por LLM local. Não é uma auditoria real, uma certificação, uma implementação integral da ISO ou um produto comercial.
 
@@ -11,12 +11,17 @@ Requisitos: Python 3.12 recomendado, internet para instalar dependências. Clone
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe manage_users.py add admin-local --role admin
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Abra http://localhost:8501 se o navegador não abrir automaticamente. Para interromper, pressione Ctrl+C. Não é necessário alterar a política de execução do PowerShell. Se `py -3.12` não estiver disponível, use `python -m venv .venv` com uma versão compatível.
 
 Linux/macOS: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements.txt`, `.venv/bin/python -m streamlit run app.py`.
+
+## Segurança local
+
+A v0.5 exige conta provisionada pelo CLI, sessão autenticada e RBAC. Sem credenciais padrão. Consulte [Threat Modeling](docs/THREAT_MODEL.md) e [guia de segurança](docs/SECURITY.md). Uso exclusivamente local; não exponha na rede.
 
 ## Módulos
 
@@ -72,14 +77,14 @@ Escala ilustrativa de risco: probabilidade e impacto de 1 a 5; 1–4 baixo, 5–
 
 ## Testes
 
-Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A v0.4 teve 53/53 testes aprovados na [CI do PR #7](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48347258198) e CI aprovada [após o merge](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48357242331). A suíte inclui 13 testes de backend, 3 de exportação, 5 de catálogo ISO, 13 de IA, 4 de interface, 7 de benchmark e 8 de arquitetura híbrida. Os testes de integração LLM usam transporte simulado. O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
+Com as dependências instaladas: `python -m unittest discover -s tests -v`. Os testes usam bancos temporários. A nova suíte prevê 68 testes; CI da branch confirmará a execução. A v0.4 teve 53/53 testes aprovados na [CI do PR #7](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48347258198) e CI aprovada [após o merge](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48357242331). A suíte inclui 13 testes de backend, 3 de exportação, 5 de catálogo ISO, 13 de IA, 4 de interface, 7 de benchmark e 8 de arquitetura híbrida. Os testes de integração LLM usam transporte simulado. O arquivo `test-results.txt` registra a execução histórica da v0.2. A v0.3 teve 24 testes aprovados na [CI do PR #5](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48301285516). A CI executa a suíte com Streamlit instalado.
 
 ## Limites e evolução
 
 - Catálogo didático de 93 referências e 30 itens detalhados; a base inicial possui 12 decisões de aplicabilidade e 7 macrotemas históricos. Os demais controles permanecem pendentes, não não aplicáveis. Os itens detalhados não são automaticamente avaliados a partir dos macrotemas. Os textos são paráfrases curtas, não cópia da norma. Uma SoA completa exige avaliação de todos os controles de referência, controles adicionais necessários, justificativas e escopo real.
 - A emenda de 2024 é sinalizada no checklist, sem avaliação integral.
 - Evidências são referências fictícias; não há upload, verificação de conteúdo ou cadeia de custódia. Um registro validado não comprova sozinho a efetividade de um controle.
-- Não há autenticação, RBAC, criptografia aplicada, armazenamento seguro de anexos, aprovação formal de riscos ou log inviolável. Uso local, individual e sintético. Não publicar com dados sensíveis.
+- Autenticação local e RBAC implementados nesta branch; ainda não há criptografia aplicada, armazenamento seguro de anexos, aprovação formal de riscos ou log inviolável. Uso local, individual e sintético. Não publicar com dados sensíveis.
 - IA generativa: integração local opcional com Ollama; validação estrutural e de trechos não garante qualidade semântica. Dois experimentos locais foram realizados; a avaliação é restrita às três evidências sintéticas, com uma repetição por abordagem. Recomendações exigem revisão humana. Não há garantia de imunidade a prompt injection.
 - Próximas versões: revisar o catálogo contra referência normativa licenciada; vincular documentos e treinamentos a controles, adicionar aprovação de riscos e implantar ambiente demonstrativo isolado.
 
@@ -140,4 +145,4 @@ Revise os campos de classificação e recomendações conforme o guia de IA. Use
 
 ## Próximo marco
 
-v0.5 — Application Security: threat modeling, autenticação, RBAC, menor privilégio, proteção de dados e testes de segurança. Funcionalidades planejadas, não implementadas nesta release.
+v0.5 — Application Security: Threat Modeling, autenticação e RBAC local em revisão; proteção de anexos, criptografia e scans de segurança planejados.

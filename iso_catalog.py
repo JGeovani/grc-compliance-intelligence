@@ -78,7 +78,7 @@ def coverage(snapshot):
                 controls_evaluated=int(((c.scope == "Aplicável") & (c.assessment != "Não avaliado")).sum()),
                 requirements_total=len(r), requirements_evaluated=int((r.assessment != "Não avaliado").sum()))
 
-def render(snapshot, path):
+def render(snapshot, gateway, permissions):
     import streamlit as st
     import core
     import reporting
@@ -100,7 +100,10 @@ def render(snapshot, path):
         theme = st.selectbox("Filtrar categoria", ["Todas"] + [x[0] for x in _GROUPS.values()])
         filtered = df if theme == "Todas" else df[df.theme == theme]
         st.dataframe(filtered, hide_index=True)
-        st.download_button("Exportar catálogo completo", reporting.safe_csv(df), "catalogo-iso.csv", "text/csv")
+        if "export" in permissions:
+            st.download_button("Exportar catálogo completo", gateway.csv(df), "catalogo-iso.csv", "text/csv")
+        if "write" not in permissions:
+            return
         key = st.selectbox("Controle a revisar", filtered.id.tolist())
         row = df[df.id == key].iloc[0]
         with st.form("catalog_" + key):
@@ -122,16 +125,19 @@ def render(snapshot, path):
                 else:
                     if scope == "Não aplicável" and (impl != "Não" or assessment != "Não avaliado"):
                         raise ValueError("Controle não aplicável: selecione implementação Não e avaliação Não avaliado.")
-                    core.save("controls", dict(id=key, theme=row.theme, description=row.description,
+                    gateway.save("controls", dict(id=key, theme=row.theme, description=row.description,
                               applicable=int(scope == "Aplicável"), justification=reason,
-                              implemented=impl, assessment=assessment, owner=owner), path)
+                              implemented=impl, assessment=assessment, owner=owner))
                     st.rerun()
-            except (ValueError, sqlite3.IntegrityError) as exc:
+            except (ValueError, sqlite3.IntegrityError, PermissionError) as exc:
                 st.error(str(exc))
     else:
         df = requirement_view(snapshot)
         st.dataframe(df, hide_index=True)
-        st.download_button("Exportar checklist detalhado", reporting.safe_csv(df), "checklist-iso.csv", "text/csv")
+        if "export" in permissions:
+            st.download_button("Exportar checklist detalhado", gateway.csv(df), "checklist-iso.csv", "text/csv")
+        if "write" not in permissions:
+            return
         key = st.selectbox("Item a revisar", df.id.tolist())
         row = df[df.id == key].iloc[0]
         with st.form("req_" + key):
@@ -144,8 +150,8 @@ def render(snapshot, path):
             try:
                 if assessment != "Não avaliado" and not notes.strip():
                     raise ValueError("Registre a fundamentação da avaliação.")
-                core.save("requirements", dict(id=key, description=row.description,
-                          assessment=assessment, owner=owner, notes=notes), path)
+                gateway.save("requirements", dict(id=key, description=row.description,
+                          assessment=assessment, owner=owner, notes=notes))
                 st.rerun()
-            except (ValueError, sqlite3.IntegrityError) as exc:
+            except (ValueError, sqlite3.IntegrityError, PermissionError) as exc:
                 st.error(str(exc))

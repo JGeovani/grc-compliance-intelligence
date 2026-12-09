@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — em desenvolvimento
+- Threat Modeling STRIDE, registro de ameaças e requisitos de segurança.
+- Autenticação local, provisionamento CLI, sessões revogáveis e RBAC no Gateway.
+- Migração idempotente de autoria do histórico e eventos de segurança.
+- Configuração loopback, testes negativos e guia de homologação. Sem exposição remota.
+
 ## 0.4.0 — 2026-12-09
 - Assistente de GRC com baseline determinística, integração opcional com Ollama e modo LLM experimental.
 - Análise de três evidências sintéticas, esquema JSON, verificação de trechos, consentimento explícito e revisão humana em sessão.
