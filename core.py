@@ -85,7 +85,7 @@ def snapshot(path=DB):
         return {t:pd.read_sql_query(f'SELECT * FROM {t} ORDER BY id', c) for t in TABLES}
 
 def metrics(s,today=None):
-    now=(today or date.today()).isoformat(); c=s['controls']; a=c[c.applicable==1]; e=s['evidence']; act=s['actions']; r=s['risks']; w=s['awareness']; docs=s['documents']; req=s['requirements']
+    now=(today or date.today()).isoformat(); c=s['controls']; a=c[c.applicable==1]; e=s['evidence']; act=s['actions']; r=s['risks']; w=s['awareness']; docs=s['documents']; req=s['requirements']; req=req[req.id.isin(['4','5','6','7','8','9','10'])]
     valid=e[(e.status=='Validada') & (e.valid_until>=now) & (e.collected<=now)]
     pct=lambda n,d:round(100*n/d,1) if d else None
     return dict(compliance=pct((a.assessment=='Conforme').sum(),len(a)), coverage=pct((a.assessment!='Não avaliado').sum(),len(a)), evidence=pct(a.id.isin(valid.control_id).sum(),len(a)), overdue=int(((act.status!='Concluída')&(act.due<now)).sum()), critical=int(((r.residual_p*r.residual_i>=15)&(~r.status.isin(['Aceito','Tratado']))).sum()), training=pct(w.completed.sum(),w.target.sum()), docs_overdue=int((docs.review_due<now).sum()), req_compliance=pct((req.assessment=='Conforme').sum(),len(req)))
