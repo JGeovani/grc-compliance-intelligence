@@ -6,6 +6,7 @@ import hashlib
 import json
 import pandas as pd
 import core
+import iso_catalog
 
 
 def safe_csv(frame):
@@ -21,9 +22,12 @@ def audit_pack(snapshot, today=None):
     """Pacote de revisão com manifesto de integridade, não prova de auditoria."""
     today = today or date.today()
     files = {f'{name}.csv': safe_csv(snapshot[name]) for name in core.TABLES}
+    files['catalogo-iso.csv'] = safe_csv(iso_catalog.control_view(snapshot))
+    files['checklist-iso.csv'] = safe_csv(iso_catalog.requirement_view(snapshot))
+    files['cobertura-iso.json'] = json.dumps(iso_catalog.coverage(snapshot), ensure_ascii=False, indent=2).encode('utf-8')
     files['alertas.csv'] = safe_csv(core.alerts(snapshot, today))
     files['indicadores.json'] = json.dumps(core.metrics(snapshot, today), ensure_ascii=False, indent=2).encode('utf-8')
-    files['LEIA-ME.txt'] = ('Dados sintéticos. Amostra de controles e requisitos; não comprova conformidade integral. '
+    files['LEIA-ME.txt'] = ('Dados sintéticos. Catálogo de referência com decisões pendentes; não comprova conformidade integral. '
         'Arquivos CSV contêm registros e referências, não os anexos originais. '
         'O manifesto permite detectar alterações nos arquivos após a exportação, mas não autentica autoria ou conteúdo.\n').encode('utf-8')
     manifest = {'schema_version': 1, 'reference_date': today.isoformat(),
