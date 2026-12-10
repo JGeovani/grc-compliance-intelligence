@@ -36,7 +36,7 @@ The Gateway rechecks permissions for each vault operation; the analyst's ownersh
 
 UPLOAD, VERIFY and DOWNLOAD_PREPARED events carry sequence, UTC timestamp, authenticated actor, attachment ID, plaintext digest, metadata digest, previous MAC and event MAC. Verification checks sequence, keyed MACs, linkage, metadata digests and attachment inventory. Each successful operation and its event commit together. No event claims audit validity or proves physical custody. This local chain detects modifications under the assumption that the master key remains secret; coordinated deletion of the tail or restoration of an older database may be undetectable without external anchoring. It does not make the existing ISMS audit trail tamper-proof. Denied and failed integrity operations are not represented as successful custody events. Metadata and other SQLite tables remain plaintext. The vault is not full-disk or whole-database encryption.
 
-## Manual acceptance
+## Manual Acceptance
 
 1. Sign in as analyst, open Secure Evidence Management and upload a synthetic TXT linked to E02. Confirm the upload checkbox.
 2. Verify integrity; sign in as another analyst and confirm the first analyst's attachment is not visible. Viewer cannot open the module.
@@ -45,3 +45,7 @@ UPLOAD, VERIFY and DOWNLOAD_PREPARED events carry sequence, UTC timestamp, authe
 5. Run unit tests and review CI/SAST/SCA/secret scans; exercise tampering only in isolated test databases.
 
 References: [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [cryptography AEAD](https://cryptography.io/en/latest/hazmat/primitives/aead/).
+
+## Acceptance record
+
+The author completed the defined manual SEM acceptance on 2026-12-09: 11/11 PASS. See [SAR-SEM-001](acceptance/SEM_ACCEPTANCE_REPORT.md) for reported criteria, matching digests, verified CI results and limitations. The result does not replace independent security testing or approval for production.

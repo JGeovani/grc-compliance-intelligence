@@ -65,3 +65,7 @@ See [DevSecOps Guide](DEVSECOPS.md) for scope, security gates, evidence retentio
 ## Secure Evidence Management
 
 See [Secure Evidence Guide](EVIDENCE_SECURITY.md). Attachment bytes are encrypted; metadata, authentication database and other ISMS data are not. Custody events are keyed and linked, but rollback and tail truncation require external anchoring to detect reliably.
+
+## Secure Evidence Management Acceptance
+
+[Security Acceptance Report — SEM](acceptance/SEM_ACCEPTANCE_REPORT.md) records the author's 11/11 manual acceptance and verified 94-test / DevSecOps baseline. The result covers the evidence vault only; general application acceptance and remaining v0.5 gates are tracked separately.

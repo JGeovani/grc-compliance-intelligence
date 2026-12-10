@@ -150,8 +150,12 @@ The [Security workflow](.github/workflows/security.yml) runs SAST (Bandit), SCA 
 
 ## Application Security — v0.5
 
-v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Secure Evidence Management adds encrypted synthetic attachments and a keyed custody chain; whole-database encryption and external anchoring remain out of scope. The DevSecOps pipeline is configured; scan results and repository merge enforcement require separate verification.
+v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Secure Evidence Management adds encrypted synthetic attachments and a keyed custody chain; whole-database encryption and external anchoring remain out of scope. The Secure Evidence Management code baseline passed functional CI and all three DevSecOps scans; mandatory repository merge enforcement still requires separate configuration.
 
 ## Secure Evidence Management
 
 See [Secure Evidence Guide](docs/EVIDENCE_SECURITY.md) for local key provisioning, supported files, access control, custody and backup requirements. Attachments are excluded from the existing review package and AI analyzer. Never upload real evidence.
+
+### Security Acceptance — 2026-12-09
+
+The author reported 11/11 manual Secure Evidence Management checks passed, including ownership isolation, viewer restriction, matching original/downloaded SHA-256 and custody verification. Verified automated results for commit `5d9aeae`: 94/94 tests passed; Bandit scanned 1,611 lines with zero medium/high findings; pip-audit checked 39 packages with zero known vulnerabilities reported; Gitleaks passed both scopes. See [Security Acceptance Report — SEM](docs/acceptance/SEM_ACCEPTANCE_REPORT.md), [CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48401152433) and [Security workflow](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48401152756). Manual results are author-reported, not independent certification. The PR remains open.
