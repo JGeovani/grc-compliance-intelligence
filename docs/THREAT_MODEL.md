@@ -36,7 +36,7 @@ Escala didática: probabilidade e impacto 1–5, risco = P × I; >=15 prioritár
 | TM-09 | I/T | F3/F4 acesso aos arquivos no SO | 4×5=20 | ACL do SO, backup, segregação e criptografia planejada | 4×5=20 | Open |
 | TM-10 | T/E | F9 dependência comprometida | 3×5=15 | Pinned scanner versions, verified Gitleaks binary, SAST/SCA/secret scanning, CI and Dependabot | 3×5=15 | Pipeline configured; scan results and merge enforcement pending |
 | TM-11 | I/T | F1 exposição remota / requisições cross-origin | 4×5=20 | Bind loopback, CORS/XSRF, static serving desabilitado | 2×5=10 | Configured; network test pending |
-| TM-12 | R/T | F2 adulteração do histórico ou logs pelo operador | 3×5=15 | Logs locais e ator; integridade/ancoragem externa futura | 3×5=15 | Open |
+| TM-12 | R/T | F2 adulteração do histórico ou logs pelo operador | 3×5=15 | Authenticated ISMS change history and offline external checkpoint; auth events remain local | 3×5=15 | Partially mitigated; independent retention required |
 
 ## Security Requirements & Acceptance Criteria
 
@@ -69,3 +69,13 @@ New flows: F10 authorized browser upload -> validation -> encrypted BLOB; F11 of
 | TM-18 | I/D | Key exposure or loss | 4×5=20 | Offline random key, exclusive creation, ACLs and separate backups | 3×5=15 | Open; operator controls and rotation needed |
 
 SEC-11: synthetic-only authorized uploads; SEC-12: authenticated encryption and digest verification before release; SEC-13: ownership checks and keyed custody verification; SEC-14: explicit key provisioning and limits. See [Secure Evidence Guide](EVIDENCE_SECURITY.md).
+
+## ISMS Audit Integrity & Checkpoint Threats
+
+| ID | STRIDE | Threat | Initial risk | Security control | Residual estimate | Status |
+|---|---|---|---:|---|---:|---|
+| TM-19 | T/R | ISMS change record or chain modification | 4×5=20 | Authenticated legacy baseline, HMAC event links, transactional write gate | 2×5=10 | Implemented; trusted process/key |
+| TM-20 | T/R | Coordinated tail deletion or database rollback | 4×5=20 | Authenticated external checkpoint and explicit prefix verification | 3×5=15 | Partial; latest trusted copy required |
+| TM-21 | I/D | Audit key loss or compromise | 4×5=20 | Separate random offline key, exclusive enrollment, ACL/backup procedures | 3×5=15 | Open residual risk |
+
+SEC-15–17: authenticated ISMS audit chain, external checkpoint verification and restricted history access. See [Audit Integrity Guide](AUDIT_INTEGRITY.md). Checkpoints do not anchor the evidence custody or authentication event tables and do not prove non-repudiation.

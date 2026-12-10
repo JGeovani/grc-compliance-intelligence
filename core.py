@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import pandas as pd
 from input_validation import validate_row
 from sql_queries import READ_QUERIES, WRITE_QUERIES
+import audit_trail
 
 DB = Path(os.environ.get('GRC_DB_PATH', Path(__file__).parent / 'data' / 'grc.db'))
 SCHEMA = '''
@@ -68,18 +69,20 @@ def read(table,path=DB):
     if table not in TABLES+['changes']: raise ValueError('Tabela inválida')
     with connect(path) as c: return pd.read_sql_query(READ_QUERIES[table],c)
 
-def save(table, row, path=DB, *, actor=None):
+def save(table, row, path=DB, *, actor=None, audit_required=False, audit_key_file=None):
     import json
     if table not in TABLES: raise ValueError('Tabela inválida')
     with connect(path) as c:
         c.execute('BEGIN IMMEDIATE')
         c.row_factory=sqlite3.Row
+        prepared = audit_trail.prepare_write(c, required=audit_required, key_file=audit_key_file)
         cols, select_query, upsert_query = WRITE_QUERIES[table]
         row=validate_row(table,row,cols)
         old=c.execute(select_query,(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
         c.execute(upsert_query,[row[k] for k in cols])
-        c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
+        cursor = c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
+        audit_trail.append(c, prepared, cursor.lastrowid)
 
 def snapshot(path=DB):
     # Uma transação de leitura garante consistência entre as tabelas.

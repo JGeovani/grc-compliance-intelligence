@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 import security
 import core
+import audit_trail
 from secure_store import Gateway
 
 class SecurityTests(unittest.TestCase):
@@ -11,6 +12,8 @@ class SecurityTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.store=security.AuthStore(Path(self.tmp.name)/"auth.db")
         self.path=Path(self.tmp.name)/"grc.db"
+        self.audit_key=Path(self.tmp.name)/"audit.key"
+        ap=patch.object(audit_trail,"KEY_PATH",self.audit_key); ap.start(); self.addCleanup(ap.stop)
         # Menor custo apenas em testes de fluxo; parâmetro de produção testado separadamente.
         p=patch.object(security,"ITERATIONS",1000);p.start();self.addCleanup(p.stop)
         self.store.provision()
@@ -80,7 +83,7 @@ class SecurityTests(unittest.TestCase):
 
     def test_analyst_write_actor_and_export_denied(self):
         g=Gateway(self.store,self.token("analyst"),self.path)
-        g.initialize(); s=g.snapshot()
+        g.initialize(); audit_trail.initialize(self.path); s=g.snapshot()
         row=s["documents"].iloc[0].to_dict();row["version"]="9.9"
         g.save("documents",row)
         self.assertEqual(core.read("changes",self.path).iloc[0].actor,"analyst")

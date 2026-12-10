@@ -150,7 +150,7 @@ The [Security workflow](.github/workflows/security.yml) runs SAST (Bandit), SCA 
 
 ## Application Security — v0.5
 
-v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Secure Evidence Management adds encrypted synthetic attachments and a keyed custody chain; whole-database encryption and external anchoring remain out of scope. The Secure Evidence Management code baseline passed functional CI and all three DevSecOps scans; mandatory repository merge enforcement still requires separate configuration.
+v0.5 — local authentication, session management, RBAC, STRIDE Threat Modeling, server-side input validation and English presentation labels. See [Threat Model](docs/THREAT_MODEL.md), [Security Guide](docs/SECURITY.md) and [English Technical Naming Standard](docs/TERMINOLOGY.md). Data and legacy export contracts remain compatible. Provision an account before starting the application; do not expose it to a network. Secure Evidence Management adds encrypted synthetic attachments and a keyed custody chain; whole-database encryption remains out of scope. ISMS change history now supports authenticated enrollment and externally retained checkpoints. Evidence custody and authentication events are not anchored by these checkpoints. The Secure Evidence Management code baseline passed functional CI and all three DevSecOps scans; mandatory repository merge enforcement still requires separate configuration.
 
 ## Secure Evidence Management
 
@@ -159,3 +159,7 @@ See [Secure Evidence Guide](docs/EVIDENCE_SECURITY.md) for local key provisionin
 ### Security Acceptance — 2026-12-09
 
 The author reported 11/11 manual Secure Evidence Management checks passed, including ownership isolation, viewer restriction, matching original/downloaded SHA-256 and custody verification. Verified automated results for commit `5d9aeae`: 94/94 tests passed; Bandit scanned 1,611 lines with zero medium/high findings; pip-audit checked 39 packages with zero known vulnerabilities reported; Gitleaks passed both scopes. See [Security Acceptance Report — SEM](docs/acceptance/SEM_ACCEPTANCE_REPORT.md), [CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48401152433) and [Security workflow](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48401152756). Manual results are author-reported, not independent certification. The PR remains open.
+
+## Audit Trail Integrity & External Audit Checkpoint
+
+Before saving ISMS records in v0.5, stop the application and run the one-time audit enrollment described in [Audit Integrity Guide](docs/AUDIT_INTEGRITY.md). Existing records are sealed as a legacy baseline without retroactive attestation. New changes are HMAC-linked and transactionally recorded. Admin history verification and an offline external checkpoint CLI support tamper and rollback detection within the documented trust model. Keep the audit key and latest checkpoint separately protected. No automatic external checkpoint enforcement or independent timestamping.

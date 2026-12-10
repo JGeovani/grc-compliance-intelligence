@@ -10,6 +10,7 @@ import auth_ui
 import security
 import terminology
 import evidence_ui
+import audit_trail
 from secure_store import Gateway
 
 st.set_page_config(page_title='GRC Compliance Intelligence',page_icon='🛡️',layout='wide')
@@ -85,7 +86,7 @@ elif sections[page]:
         try:
             if choice=='New' and row['id'] in df.id.tolist(): raise ValueError('ID already exists; select the record to update.')
             gateway.save(table,row); st.success('Record saved.'); st.rerun()
-        except (ValueError,sqlite3.IntegrityError,security.AccessDenied) as exc: st.error(f'Unable to save: {exc}')
+        except (ValueError,sqlite3.Error,OSError,security.AccessDenied) as exc: st.error(f'Unable to save: {exc}')
 elif page=='Intelligence & Alerts':
     st.subheader('Rule-based Triage')
     st.caption('Rules flag inconsistencies for human review; they do not establish compliance.')
@@ -101,8 +102,20 @@ elif page=='Intelligence & Alerts':
         st.download_button('Download prompt',prompt,'grc_prompt.txt')
 else:
     gateway.require('audit')
-    st.subheader('Change History & Exports'); st.caption('New changes identify the authenticated user; legacy records may lack an actor. The local log is not tamper-proof.')
-    history=gateway.history(); show(history); csv(history,'history')
+    st.subheader('Change History & Exports')
+    st.caption('Legacy records are sealed as a baseline; new changes are authenticated. No independent non-repudiation or automatic external anchoring.')
+    if st.button('Verify ISMS audit trail'):
+        try:
+            status=gateway.audit_status()
+            st.success(f"Audit trail verified: {status['protected_events']} protected events, {status['legacy_count']} legacy records.")
+            st.json(status)
+        except (ValueError, OSError, sqlite3.Error, security.AccessDenied):
+            st.error('Audit verification failed or enrollment missing. Stop writes and consult the local operator.')
+    try:
+        history=gateway.history(); show(history); csv(history,'history')
+    except (ValueError, OSError, sqlite3.Error, security.AccessDenied):
+        st.warning('Verified history unavailable. Initialize or recover the audit trail using docs/AUDIT_INTEGRITY.md.')
+    st.caption('External checkpoint creation and comparison are offline CLI operations; local verification alone cannot detect all rollback.')
     st.subheader('Authentication & Authorization Events')
     st.dataframe(pd.DataFrame(gateway.events()),hide_index=True)
     for t in core.TABLES: st.download_button('Export '+t,gateway.csv(s[t]),t+'.csv','text/csv',key='export_'+t)

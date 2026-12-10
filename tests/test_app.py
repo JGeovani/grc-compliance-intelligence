@@ -6,6 +6,7 @@ from unittest.mock import patch
 import core
 import security
 import evidence_vault
+import audit_trail
 try:
     from streamlit.testing.v1 import AppTest
 except ImportError:
@@ -24,6 +25,8 @@ class AppTests(unittest.TestCase):
         key_patch=patch.object(evidence_vault,'KEY_PATH',Path(self.tmp.name)/'evidence.key')
         key_patch.start(); self.addCleanup(key_patch.stop)
         evidence_vault.provision_key(evidence_vault.KEY_PATH)
+        audit_patch=patch.object(audit_trail,'KEY_PATH',Path(self.tmp.name)/'audit.key')
+        audit_patch.start(); self.addCleanup(audit_patch.stop)
         self.at=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=30)
 
         self.at.session_state['_grc_session']=self.store.login('test-admin','test-password-only-123')
@@ -65,6 +68,14 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertTrue(any(b.label=="Store encrypted evidence" for b in self.at.button))
         self.assertTrue(any(b.label=="Verify custody chain" for b in self.at.button))
+
+    def test_audit_workspace(self):
+        self.at.run()
+        audit_trail.initialize(core.DB)
+        self.at.sidebar.radio[0].set_value("Audit Trail & Exports").run()
+        next(b for b in self.at.button if b.label=="Verify ISMS audit trail").click().run()
+        self.assertFalse(self.at.exception)
+        self.assertTrue(any("Audit trail verified" in x.value for x in self.at.success))
 
     def test_anonymous_gate(self):
         self.at.session_state["_grc_session"]=None

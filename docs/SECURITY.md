@@ -69,3 +69,7 @@ See [Secure Evidence Guide](EVIDENCE_SECURITY.md). Attachment bytes are encrypte
 ## Secure Evidence Management Acceptance
 
 [Security Acceptance Report — SEM](acceptance/SEM_ACCEPTANCE_REPORT.md) records the author's 11/11 manual acceptance and verified 94-test / DevSecOps baseline. The result covers the evidence vault only; general application acceptance and remaining v0.5 gates are tracked separately.
+
+## ISMS Audit Trail Integrity
+
+[Audit Integrity Guide](AUDIT_INTEGRITY.md) describes mandatory one-time enrollment before authenticated ISMS writes, verification, key backup and external checkpoints. This is distinct from the evidence vault key and custody history. The legacy history is sealed at enrollment only. An external checkpoint protects the retained prefix, not all subsequent activity or current ISMS state.
