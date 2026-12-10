@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.5.0 — In development
+- Audit Trail Integrity & External Audit Checkpoint manual acceptance: 11/11 passed as reported by the author on 2026-12-10; screenshot observations and reported checkpoint outcomes documented in SAR-ATI-001.
+- Verified automated baseline: 116/116 tests, Bandit 0 medium/high findings (1,889 lines), pip-audit 0 known vulnerabilities reported (39 packages), Gitleaks passed both scopes; push and PR workflows succeeded.
+- Two manual milestones accepted (SEM and ATI, 22/22 criteria reported passed); four ATI usability/quality observations recorded for follow-up, no code or historical data changes.
 - Hardened corrupt-record handling, isolated test key paths from inherited local configuration, and ensured test backup connections close on Windows.
 - ISMS Audit Trail Integrity: explicit offline enrollment, authenticated legacy baseline, HMAC-linked post-enrollment changes, atomic rollback and fail-closed Gateway writes.
 - External Audit Checkpoint: authenticated enrollment/sequence/head snapshot, exclusive external JSON export and explicit prefix verification; 21 additional backend tests and one workspace test.

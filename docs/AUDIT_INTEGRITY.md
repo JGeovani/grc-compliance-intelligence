@@ -47,3 +47,7 @@ Expected checkpoint_status: MATCH (same sequence/head) or EXTENDED (valid chain 
 ## Security requirements
 
 SEC-15: authenticate baseline and post-enrollment ISMS change records, fail closed before writes, atomic append. SEC-16: external authenticated checkpoint and explicit prefix verification. SEC-17: restrict verified history to Admin; key enrollment/checkpoint CLI remains within the trusted OS operator boundary.
+
+## Acceptance record
+
+The author completed ATI manual acceptance on 2026-12-10: 11/11 PASS. See [SAR-ATI-001](acceptance/ATI_ACCEPTANCE_REPORT.md) for runtime screenshot observations, reported MATCH/EXTENDED checkpoint outcomes, verified automated assurance and improvement backlog. The observed local baseline had zero legacy records; nonempty legacy preservation is verified by automated tests. External independent retention remains an operational requirement.

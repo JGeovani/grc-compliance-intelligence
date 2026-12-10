@@ -79,3 +79,7 @@ SEC-11: synthetic-only authorized uploads; SEC-12: authenticated encryption and 
 | TM-21 | I/D | Audit key loss or compromise | 4×5=20 | Separate random offline key, exclusive enrollment, ACL/backup procedures | 3×5=15 | Open residual risk |
 
 SEC-15–17: authenticated ISMS audit chain, external checkpoint verification and restricted history access. See [Audit Integrity Guide](AUDIT_INTEGRITY.md). Checkpoints do not anchor the evidence custody or authentication event tables and do not prove non-repudiation.
+
+### Audit integrity acceptance evidence
+
+See [SAR-ATI-001](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual and automated traceability of SEC-15–17. TM-19 implementation passed the scoped acceptance; TM-20 remains dependent on the latest trusted externally retained checkpoint; TM-21 remains a residual key-management risk. No residual risk scores are reduced solely because acceptance tests passed.
