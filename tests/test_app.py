@@ -1,5 +1,6 @@
 """Smoke tests de interface, usando banco temporário isolado."""
 import tempfile
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -25,7 +26,7 @@ class AppTests(unittest.TestCase):
         key_patch=patch.object(evidence_vault,'KEY_PATH',Path(self.tmp.name)/'evidence.key')
         key_patch.start(); self.addCleanup(key_patch.stop)
         evidence_vault.provision_key(evidence_vault.KEY_PATH)
-        audit_patch=patch.object(audit_trail,'KEY_PATH',Path(self.tmp.name)/'audit.key')
+        audit_patch=patch.dict(os.environ, {'GRC_AUDIT_KEY_PATH':str(Path(self.tmp.name)/'audit.key'), 'GRC_EVIDENCE_KEY_PATH':str(evidence_vault.KEY_PATH)})
         audit_patch.start(); self.addCleanup(audit_patch.stop)
         self.at=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=30)
 

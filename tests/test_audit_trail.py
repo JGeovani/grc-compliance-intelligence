@@ -1,5 +1,6 @@
 """Tamper detection and offline checkpoint tests; isolated synthetic databases."""
-import copy
+import os
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -19,7 +20,7 @@ class AuditIntegrityTests(unittest.TestCase):
         self.path = self.root / "db" / "grc.db"
         self.key = self.root / "key" / "audit.key"
         core.init(self.path)
-        p = patch.object(audit, "KEY_PATH", self.key)
+        p = patch.dict(os.environ, {"GRC_AUDIT_KEY_PATH": str(self.key)})
         p.start()
         self.addCleanup(p.stop)
 
@@ -132,7 +133,7 @@ class AuditIntegrityTests(unittest.TestCase):
         self.enroll()
         self.change()
         backup = self.root / "backup.db"
-        with sqlite3.connect(self.path) as source, sqlite3.connect(backup) as target:
+        with closing(sqlite3.connect(self.path)) as source, closing(sqlite3.connect(backup)) as target:
             source.backup(target)
         self.change("9.2")
         cp = audit.make_checkpoint(self.path)
@@ -205,3 +206,25 @@ class AuditIntegrityTests(unittest.TestCase):
             self.change()
         with self.assertRaises(audit.AuditIntegrityError):
             self.enroll()
+
+    def test_header_tampering(self):
+        self.enroll()
+        with core.connect(self.path) as db:
+            db.execute("UPDATE audit_state SET legacy_count=1")
+        with self.assertRaises(audit.AuditIntegrityError):
+            audit.verify(self.path)
+
+    def test_corrupt_binary_record_fails_closed(self):
+        self.enroll()
+        self.change()
+        with core.connect(self.path) as db:
+            db.execute("UPDATE changes SET new_data=?", (b"invalid binary",))
+        with self.assertRaises(audit.AuditIntegrityError):
+            self.change("9.2")
+        self.assertEqual(self.row()["version"], "9.1")
+
+    def test_malformed_checkpoint_rejected(self):
+        self.enroll()
+        for value in ([], {}, {"schema_version": 1}, None):
+            with self.subTest(value=value), self.assertRaises(audit.AuditIntegrityError):
+                audit.verify_checkpoint(self.path, value)

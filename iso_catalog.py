@@ -130,7 +130,7 @@ def render(snapshot, gateway, permissions):
                               applicable=int(scope == "Aplicável"), justification=reason,
                               implemented=impl, assessment=assessment, owner=owner))
                     st.rerun()
-            except (ValueError, sqlite3.IntegrityError, PermissionError) as exc:
+            except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))
     else:
         df = requirement_view(snapshot)
@@ -154,5 +154,5 @@ def render(snapshot, gateway, permissions):
                 gateway.save("requirements", dict(id=key, description=row.description,
                           assessment=assessment, owner=owner, notes=notes))
                 st.rerun()
-            except (ValueError, sqlite3.IntegrityError, PermissionError) as exc:
+            except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))

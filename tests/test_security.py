@@ -1,4 +1,5 @@
 import tempfile
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,7 +14,7 @@ class SecurityTests(unittest.TestCase):
         self.store=security.AuthStore(Path(self.tmp.name)/"auth.db")
         self.path=Path(self.tmp.name)/"grc.db"
         self.audit_key=Path(self.tmp.name)/"audit.key"
-        ap=patch.object(audit_trail,"KEY_PATH",self.audit_key); ap.start(); self.addCleanup(ap.stop)
+        ap=patch.dict(os.environ, {"GRC_AUDIT_KEY_PATH":str(self.audit_key)}); ap.start(); self.addCleanup(ap.stop)
         # Menor custo apenas em testes de fluxo; parâmetro de produção testado separadamente.
         p=patch.object(security,"ITERATIONS",1000);p.start();self.addCleanup(p.stop)
         self.store.provision()

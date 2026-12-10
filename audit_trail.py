@@ -41,7 +41,10 @@ def key_path():
     return Path(os.environ.get("GRC_AUDIT_KEY_PATH", KEY_PATH))
 
 def _canonical(value):
-    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    try:
+        return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, RecursionError):
+        raise AuditIntegrityError("Invalid audit record encoding.") from None
 
 def _now():
     return datetime.now(timezone.utc).isoformat()

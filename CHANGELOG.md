@@ -1,8 +1,9 @@
 # Changelog
 
 ## 0.5.0 — In development
+- Hardened corrupt-record handling, isolated test key paths from inherited local configuration, and ensured test backup connections close on Windows.
 - ISMS Audit Trail Integrity: explicit offline enrollment, authenticated legacy baseline, HMAC-linked post-enrollment changes, atomic rollback and fail-closed Gateway writes.
-- External Audit Checkpoint: authenticated enrollment/sequence/head snapshot, exclusive external JSON export and explicit prefix verification; 18 additional backend tests and one workspace test.
+- External Audit Checkpoint: authenticated enrollment/sequence/head snapshot, exclusive external JSON export and explicit prefix verification; 21 additional backend tests and one workspace test.
 - Secure Evidence Management manual acceptance: 11/11 passed as reported by the author on 2026-12-09, including matching original/downloaded SHA-256; documented in SAR-SEM-001.
 - Verified automated baseline: 94/94 tests, Bandit 0 medium/high findings (1,611 lines), pip-audit 0 known vulnerabilities reported (39 packages), and Gitleaks passed both scopes; push and PR CI succeeded.
 - Secure Evidence Management: synthetic text uploads, strict file validation, quotas, server-side ownership checks, AES-256-GCM encrypted BLOBs, SHA-256 verification, explicit offline key provisioning and HMAC-linked custody events.

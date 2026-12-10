@@ -41,7 +41,7 @@ Expected checkpoint_status: MATCH (same sequence/head) or EXTENDED (valid chain 
 2. Start Streamlit with the same key setting; sign in as Analyst and update a synthetic document record. Confirm successful save.
 3. As Admin, open Audit Trail & Exports and click Verify ISMS audit trail; confirm legacy/protected counts and actor, old/new record, integrity scope.
 4. Stop app; verify the baseline checkpoint returns EXTENDED; create a new checkpoint and verify MATCH.
-5. Verify negative scenarios only in automated disposable test databases (tamper, deletion, old backup, wrong key, atomic rollback). Do not modify the actual database to test tampering.
+5. Run the automated suite with disposable test databases and isolated key paths. Verify negative scenarios only in automated disposable test databases (tamper, deletion, old backup, wrong key, atomic rollback). Do not modify the actual database to test tampering.
 6. Retain sanitized results and latest checkpoint separately; report local outcomes. A PASS does not constitute an independent audit.
 
 ## Security requirements
