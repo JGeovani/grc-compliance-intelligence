@@ -82,4 +82,4 @@ SEC-15–17: authenticated ISMS audit chain, external checkpoint verification an
 
 ### Audit integrity acceptance evidence
 
-See [SAR-ATI-001](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual and automated traceability of SEC-15–17. TM-19 implementation passed the scoped acceptance; TM-20 remains dependent on the latest trusted externally retained checkpoint; TM-21 remains a residual key-management risk. No residual risk scores are reduced solely because acceptance tests passed.
+See [SAR-ATI-001 — Revision 2](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual, automated and supplementary evidence traceability of SEC-15–17. Checkpoint/CLI/CSV structural consistency was confirmed for sequences 0/7; this does not independently authenticate HMACs or establish external custody. ATI-F01 confirms redundant logging in six of seven sampled events, with remediation open; it does not demonstrate chain compromise. TM-19 implementation passed the scoped acceptance; TM-20 remains dependent on the latest trusted externally retained checkpoint; TM-21 remains a residual key-management risk. No residual risk scores are reduced solely because acceptance tests passed.

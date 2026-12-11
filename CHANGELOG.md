@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.5.0 — In development
+- SAR-ATI-001 Revision 2 (2026-12-11): reviewed nine technical evidence files, recorded archive SHA-256 and successful CRC/read check, verified structural checkpoint/CLI/CSV consistency and supplementary Git metadata. Original pre-change MATCH remains author-reported; independent HMAC authentication and external retention are not established.
+- Confirmed ATI-F01 by complete JSON object comparison: six no-op updates out of seven exported events (85.7% of this sample). Remediation remains open; no history, application code, raw evidence or keys changed or published.
+- Revision 1 documentation commit `2a5333b8` passed all four push/PR functional and security workflows.
 - Audit Trail Integrity & External Audit Checkpoint manual acceptance: 11/11 passed as reported by the author on 2026-12-10; screenshot observations and reported checkpoint outcomes documented in SAR-ATI-001.
 - Verified automated baseline: 116/116 tests, Bandit 0 medium/high findings (1,889 lines), pip-audit 0 known vulnerabilities reported (39 packages), Gitleaks passed both scopes; push and PR workflows succeeded.
 - Two manual milestones accepted (SEM and ATI, 22/22 criteria reported passed); four ATI usability/quality observations recorded for follow-up, no code or historical data changes.
