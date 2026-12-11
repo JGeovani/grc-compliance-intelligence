@@ -70,6 +70,7 @@ def read(table,path=DB):
     with connect(path) as c: return pd.read_sql_query(READ_QUERIES[table],c)
 
 def save(table, row, path=DB, *, actor=None, audit_required=False, audit_key_file=None):
+    """Return True for a committed change, False for a validated no-op."""
     import json
     if table not in TABLES: raise ValueError('Tabela inválida')
     with connect(path) as c:
@@ -80,9 +81,15 @@ def save(table, row, path=DB, *, actor=None, audit_required=False, audit_key_fil
         row=validate_row(table,row,cols)
         old=c.execute(select_query,(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
+        if prepared is not None and (not isinstance(actor, str) or not actor.strip()):
+            raise audit_trail.AuditIntegrityError('Protected changes require an actor.')
+        # Compare normalized values under the same write lock, after integrity and input checks.
+        if old is not None and dict(old) == row:
+            return False
         c.execute(upsert_query,[row[k] for k in cols])
         cursor = c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
         audit_trail.append(c, prepared, cursor.lastrowid)
+    return True
 
 def snapshot(path=DB):
     # Uma transação de leitura garante consistência entre as tabelas.

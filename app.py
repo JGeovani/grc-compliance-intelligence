@@ -11,6 +11,7 @@ import security
 import terminology
 import evidence_ui
 import audit_trail
+import audit_ui
 from secure_store import Gateway
 
 st.set_page_config(page_title='GRC Compliance Intelligence',page_icon='🛡️',layout='wide')
@@ -85,7 +86,10 @@ elif sections[page]:
     if submit:
         try:
             if choice=='New' and row['id'] in df.id.tolist(): raise ValueError('ID already exists; select the record to update.')
-            gateway.save(table,row); st.success('Record saved.'); st.rerun()
+            if gateway.save(table,row):
+                st.rerun()
+            else:
+                st.info('No changes detected. No audit event created.')
         except (ValueError,sqlite3.Error,OSError,security.AccessDenied) as exc: st.error(f'Unable to save: {exc}')
 elif page=='Intelligence & Alerts':
     st.subheader('Rule-based Triage')
@@ -112,12 +116,15 @@ else:
         except (ValueError, OSError, sqlite3.Error, security.AccessDenied):
             st.error('Audit verification failed or enrollment missing. Stop writes and consult the local operator.')
     try:
-        history=gateway.history(); show(history); csv(history,'history')
+        history=gateway.history()
+        show(history)
+        csv(history,'history')
+        audit_ui.render_change_viewer(history)
     except (ValueError, OSError, sqlite3.Error, security.AccessDenied):
         st.warning('Verified history unavailable. Initialize or recover the audit trail using docs/AUDIT_INTEGRITY.md.')
     st.caption('External checkpoint creation and comparison are offline CLI operations; local verification alone cannot detect all rollback.')
     st.subheader('Authentication & Authorization Events')
-    st.dataframe(pd.DataFrame(gateway.events()),hide_index=True)
+    st.dataframe(audit_ui.authentication_display(gateway.events()),hide_index=True)
     for t in core.TABLES: st.download_button('Export '+t,gateway.csv(s[t]),t+'.csv','text/csv',key='export_'+t)
 
     st.subheader('ISMS Review Package')

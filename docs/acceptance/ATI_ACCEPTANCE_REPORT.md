@@ -166,3 +166,7 @@ The author accepted the defined ATI workflow on 2026-12-10. Seven protected even
 The earlier [SEM acceptance](SEM_ACCEPTANCE_REPORT.md) reported 11/11 manual criteria passed. Across the two defined milestones, 22/22 manual criteria have been reported passed; the latest automated baseline is 116/116. These are separate test populations and not a measure of total application security coverage.
 
 **Disposition:** ATI milestone accepted (11/11 manual criteria, with supplementary structural evidence). Independent cryptographic verification and independent retention remain outside the demonstrated scope. PR #8 stays open for the consolidated Security Control Traceability Matrix, OWASP ASVS Gap Assessment, general application acceptance, branch protection and release review.
+
+## Subsequent remediation tracking
+
+ATI-F01–ATI-F04 implementation is tracked separately in the [ATI Quality & Usability Improvements acceptance plan](ATI_IMPROVEMENT_PLAN.md). The original findings, evidence and residual risks above describe Revision 2; implementation alone does not close acceptance or release gates.

@@ -51,3 +51,7 @@ SEC-15: authenticate baseline and post-enrollment ISMS change records, fail clos
 ## Acceptance record
 
 The author completed ATI manual acceptance on 2026-12-10: 11/11 PASS. [SAR-ATI-001 — Revision 2](acceptance/ATI_ACCEPTANCE_REPORT.md) (2026-12-11) documents the nine-file evidence package, archive fingerprint, structural checkpoint and verification consistency (sequences 0/7), complete audit record comparison and supplementary Git metadata. The original baseline MATCH remains author-reported; the later EXTENDED and latest MATCH outputs were inspected, not independently HMAC-authenticated. Six no-op updates were confirmed; remediation is pending and existing history must remain intact. The observed local baseline had zero legacy records; nonempty legacy preservation is verified by automated tests. Independent external retention remains an operational requirement; no key or raw checkpoint is published.
+
+## Audit quality improvements
+
+Validated unchanged records return a no-op result after authorization (Gateway), audit integrity and input checks; no SQL upsert or audit append occurs. The Admin Structured Change Viewer compares verified old/new JSON fields, identifies historical no-ops, and handles malformed legacy data without rewriting it. Authentication timestamps are formatted for display in UTC only. The raw history CSV and checkpoint schema are unchanged. See [ATI regression acceptance plan](acceptance/ATI_IMPROVEMENT_PLAN.md).

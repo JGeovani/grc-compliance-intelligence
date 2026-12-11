@@ -37,6 +37,7 @@ class AuditIntegrityTests(unittest.TestCase):
 
     def test_legacy_baseline_preserved(self):
         row = self.row()
+        row['version'] = '8.0'
         core.save("documents", row, self.path)
         before = core.read("changes", self.path).to_dict("records")
         status = self.enroll()
@@ -56,7 +57,10 @@ class AuditIntegrityTests(unittest.TestCase):
             g.save("documents", self.row())
         self.assertEqual(len(core.read("changes", self.path)), 0)
         self.enroll()
-        g.save("documents", self.row())
+        self.assertFalse(g.save("documents", self.row()))
+        self.assertEqual(audit.verify(self.path)["protected_events"], 0)
+        row = self.row(); row['version'] = '9.1'
+        self.assertTrue(g.save("documents", row))
         self.assertEqual(audit.verify(self.path)["protected_events"], 1)
         with self.assertRaises(security.AccessDenied):
             g.audit_status()
@@ -69,7 +73,8 @@ class AuditIntegrityTests(unittest.TestCase):
         self.assertEqual(len(core.read("changes", self.path)), 2)
 
     def test_legacy_tampering(self):
-        core.save("documents", self.row(), self.path)
+        row = self.row(); row['version'] = '8.0'
+        core.save("documents", row, self.path)
         self.enroll()
         with core.connect(self.path) as db:
             db.execute("UPDATE changes SET actor='modified'")
@@ -228,3 +233,55 @@ class AuditIntegrityTests(unittest.TestCase):
         for value in ([], {}, {"schema_version": 1}, None):
             with self.subTest(value=value), self.assertRaises(audit.AuditIntegrityError):
                 audit.verify_checkpoint(self.path, value)
+
+    def test_noop_preserves_historical_noop_and_checkpoint(self):
+        import json
+        self.enroll()
+        self.change()
+        # Reproduce a historical pre-fix no-op in this disposable test database only.
+        with core.connect(self.path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.row_factory = sqlite3.Row
+            prepared = audit.prepare_write(db, required=True)
+            record = json.dumps(self.row(), ensure_ascii=False)
+            cursor = db.execute(
+                "INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)",
+                ("documents", "D01", "UPDATE", record, record, "test-analyst"))
+            audit.append(db, prepared, cursor.lastrowid)
+        status, history = audit.verified_history(self.path)
+        cp = audit.make_checkpoint(self.path)
+        for _ in range(3):
+            self.assertFalse(core.save("documents", self.row(), self.path, actor="test-analyst", audit_required=True))
+        self.assertEqual(audit.verified_history(self.path), (status, history))
+        self.assertEqual(status["protected_events"], 2)
+        self.assertEqual(audit.verify_checkpoint(self.path, cp)["checkpoint_status"], "MATCH")
+        self.change("9.2")
+        self.assertEqual(audit.verify_checkpoint(self.path, cp)["checkpoint_status"], "EXTENDED")
+        self.assertEqual(audit.verified_history(self.path)[1][:2], history)
+
+    def test_noop_fails_closed_on_tampered_history(self):
+        self.enroll()
+        self.change()
+        with core.connect(self.path) as db:
+            db.execute("UPDATE changes SET actor='modified'")
+        with self.assertRaises(audit.AuditIntegrityError):
+            core.save("documents", self.row(), self.path, actor="test-analyst", audit_required=True)
+
+    def test_noop_requires_actor_and_valid_input(self):
+        self.enroll()
+        with self.assertRaises(audit.AuditIntegrityError):
+            core.save("documents", self.row(), self.path, audit_required=True)
+        invalid = self.row(); invalid["title"] = None
+        with self.assertRaises(ValueError):
+            core.save("documents", invalid, self.path, actor="test-analyst", audit_required=True)
+        self.assertEqual(audit.verify(self.path)["protected_events"], 0)
+
+    def test_noop_viewer_denied(self):
+        self.enroll()
+        store = security.AuthStore(self.root / "auth.db")
+        store.provision()
+        store.add_user("viewer", "viewer", "synthetic-test-password")
+        gateway = Gateway(store, store.login("viewer", "synthetic-test-password"), self.path)
+        with self.assertRaises(security.AccessDenied):
+            gateway.save("documents", self.row())
+        self.assertEqual(audit.verify(self.path)["protected_events"], 0)

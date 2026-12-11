@@ -58,7 +58,9 @@ class InputSecurityTests(unittest.TestCase):
         for table in core.TABLES:
             with self.subTest(table=table):
                 row = self.row(table)
-                core.save(table, row, self.path)
+                self.assertFalse(core.save(table, row, self.path))
+                row["owner"] = "Regression owner"
+                self.assertTrue(core.save(table, row, self.path))
                 self.assertEqual(self.row(table), row)
         self.assertEqual(len(core.read("changes", self.path)), len(core.TABLES))
 

@@ -26,9 +26,9 @@ COLUMN_LABELS = {
     "finding": "Finding", "action": "Action", "due": "Due date", "verification": "Verification evidence",
     "campaign": "Campaign", "audience": "Audience", "target": "Target (people)", "completed": "Completed",
     "inherent": "Inherent risk", "residual": "Residual risk", "scope": "Scope decision",
-    "Prioridade": "Priority", "Registro": "Record", "Alerta": "Alert", "changed_at": "Changed at",
+    "Prioridade": "Priority", "Registro": "Record", "Alerta": "Alert", "changed_at": "Changed at (UTC)", "integrity_scope": "Integrity Scope",
     "entity": "Entity", "record_id": "Record ID", "operation": "Operation", "old_data": "Previous data",
-    "new_data": "New data", "actor": "Actor", "at": "Timestamp", "event": "Event",
+    "new_data": "New data", "actor": "Actor", "at": "Timestamp (UTC)", "event": "Event",
 }
 
 def label(value):

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 — In development
+- Implement ATI-F01–ATI-F04: transactional no-op prevention after security checks, structured verified change viewer, UTC authentication timestamps and Integrity Scope presentation label. Preserve existing history and checkpoints; add regression tests and manual acceptance plan. Validation pending.
 - SAR-ATI-001 Revision 2 (2026-12-11): reviewed nine technical evidence files, recorded archive SHA-256 and successful CRC/read check, verified structural checkpoint/CLI/CSV consistency and supplementary Git metadata. Original pre-change MATCH remains author-reported; independent HMAC authentication and external retention are not established.
 - Confirmed ATI-F01 by complete JSON object comparison: six no-op updates out of seven exported events (85.7% of this sample). Remediation remains open; no history, application code, raw evidence or keys changed or published.
 - Revision 1 documentation commit `2a5333b8` passed all four push/PR functional and security workflows.

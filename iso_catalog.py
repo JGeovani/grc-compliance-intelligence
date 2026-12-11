@@ -126,10 +126,13 @@ def render(snapshot, gateway, permissions):
                 else:
                     if scope == "Não aplicável" and (impl != "Não" or assessment != "Não avaliado"):
                         raise ValueError("Not applicable: select implementation No and assessment Not assessed.")
-                    gateway.save("controls", dict(id=key, theme=row.theme, description=row.description,
+                    changed = gateway.save("controls", dict(id=key, theme=row.theme, description=row.description,
                               applicable=int(scope == "Aplicável"), justification=reason,
                               implemented=impl, assessment=assessment, owner=owner))
-                    st.rerun()
+                    if changed:
+                        st.rerun()
+                    else:
+                        st.info("No changes detected. No audit event created.")
             except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))
     else:
@@ -151,8 +154,11 @@ def render(snapshot, gateway, permissions):
             try:
                 if assessment != "Não avaliado" and not notes.strip():
                     raise ValueError("Provide assessment rationale.")
-                gateway.save("requirements", dict(id=key, description=row.description,
+                changed = gateway.save("requirements", dict(id=key, description=row.description,
                           assessment=assessment, owner=owner, notes=notes))
-                st.rerun()
+                if changed:
+                    st.rerun()
+                else:
+                    st.info("No changes detected. No audit event created.")
             except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))

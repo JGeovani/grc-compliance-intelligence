@@ -21,7 +21,7 @@ class Gateway:
 
     def save(self,table,row):
         principal=self.require("write")
-        core.save(table,row,self.path,actor=principal["username"],audit_required=True)
+        return core.save(table,row,self.path,actor=principal["username"],audit_required=True)
 
     def history(self):
         self.require("audit")
