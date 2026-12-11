@@ -170,4 +170,4 @@ The author reported 11/11 manual ATI checks passed. Runtime screenshots show VER
 
 ### Audit Trail Quality & Usability Improvements
 
-ATI-F01–ATI-F04 remediation is submitted for review: validated no-op prevention, structured read-only field comparison, human-readable UTC authentication timestamps and standardized Integrity Scope label. Existing history, checkpoint format and raw CSV contract remain unchanged. See [regression acceptance plan](docs/acceptance/ATI_IMPROVEMENT_PLAN.md). Automated and local manual acceptance pending.
+ATI-F01–ATI-F04 remediation is submitted for review: validated no-op prevention, structured read-only field comparison, human-readable UTC authentication timestamps and standardized Integrity Scope label. Existing history, checkpoint format and raw CSV contract remain unchanged. See [regression acceptance plan](docs/acceptance/ATI_IMPROVEMENT_PLAN.md). Automated baseline `f4b90da`: 127/127 tests passed on push and PR; Bandit scanned 2,000 lines with zero medium/high findings; pip-audit checked 39 dependencies with zero known vulnerabilities reported; Gitleaks passed both scopes. Local manual regression acceptance remains pending.

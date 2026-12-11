@@ -1,6 +1,6 @@
 # ATI Quality & Usability Improvements — Acceptance Plan
 
-**Scope:** ATI-F01–ATI-F04. Implementation submitted to PR #8; automated and local manual acceptance pending. Preserve SAR-ATI-001 Revision 2 as historical evidence.
+**Scope:** ATI-F01–ATI-F04. Implementation submitted to PR #8; automated regression and security checks passed for commit `f4b90dac9642c29200cf971508fc3e71bfdadc42`. Local manual acceptance pending. Preserve SAR-ATI-001 Revision 2 as historical evidence.
 
 | Finding | Implementation | Regression evidence |
 |---|---|---|
@@ -23,3 +23,16 @@ No migration, history rewrite, key regeneration or checkpoint format change. No-
 8. ATI-R08: confirm Viewer and Analyst cannot access Audit Trail & Exports; Viewer cannot save records. Record results without publishing raw evidence or secrets.
 
 Use the existing local configuration and original checkpoints. Do not run tamper tests on the live database. Independent external retention, independent HMAC authentication, ASVS gap assessment and final release approval remain separate gates.
+
+## Verified automated assurance — 2026-12-11
+
+| Check | Result | Source |
+|---|---|---|
+| Functional CI (push) | 127/127 passed in 9.206 s | [Run](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48863892051) |
+| Functional CI (PR) | 127/127 passed in 8.558 s | [Run](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48863899610) |
+| SAST / Bandit | 2,000 lines; 0 medium/high findings | [Push security](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48863891990) |
+| SCA / pip-audit | 39 dependencies; 0 known vulnerabilities reported | Same security run |
+| Secret Scanning / Gitleaks | Both scopes passed | Same security run |
+| PR security | All three jobs passed | [PR security](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48863899552) |
+
+Eleven additional tests compared with the 116-test ATI baseline: four audit integrity/no-op tests, six presentation tests and one UI integration test. Existing tests were adapted to exercise genuine updates rather than relying on redundant writes. The historical no-op preservation regression constructs a synthetic authenticated pre-fix event in a disposable database, verifies unchanged history and checkpoint MATCH after repeated no-op submissions, then verifies EXTENDED after a genuine update. This is not a test of the author's actual local checkpoint files. Scanner results are scoped to the verified commit, configuration and dependency resolution. Local manual regression acceptance, independent checkpoint retention and final release approval remain pending.
