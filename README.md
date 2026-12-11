@@ -171,3 +171,7 @@ The author reported 11/11 manual ATI checks passed. Runtime screenshots show VER
 ### Audit Trail Quality & Usability Improvements
 
 ATI-F01–ATI-F04 remediation is submitted for review: validated no-op prevention, structured read-only field comparison, human-readable UTC authentication timestamps and standardized Integrity Scope label. Existing history, checkpoint format and raw CSV contract remain unchanged. See [regression acceptance plan](docs/acceptance/ATI_IMPROVEMENT_PLAN.md). Automated baseline `f4b90da`: 127/127 tests passed on push and PR; Bandit scanned 2,000 lines with zero medium/high findings; pip-audit checked 39 dependencies with zero known vulnerabilities reported; Gitleaks passed both scopes. Local manual regression acceptance remains pending.
+
+### OWASP ASVS Gap Assessment
+
+[ASVS-GA-001](docs/ASVS_GAP_ASSESSMENT.md) covers all 70 ASVS 5.0.0 L1 requirements and 31 selected higher-level requirements. [SCTM-001](docs/SECURITY_CONTROL_MATRIX.md) maps all 17 internal security requirements; [SRP-001](docs/SECURITY_REMEDIATION_PLAN.md) tracks residual gaps. First-party evidence review, not ASVS level attainment, independent testing or production approval. Local manual regression and release gates remain pending.

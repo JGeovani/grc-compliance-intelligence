@@ -34,7 +34,7 @@ Escala didática: probabilidade e impacto 1–5, risco = P × I; >=15 prioritár
 | TM-07 | T/I | F6/F7 prompt injection ou saída inventada | 3×4=12 | Catálogo sintético fechado, validação, ações autorizadas no híbrido | 2×4=8 | Partially mitigated in v0.4 |
 | TM-08 | D | F4/F6 esgotamento de CPU ou bloqueio | 4×4=16 | Limite global login, timeout Ollama e limites de saída | 3×4=12 | Partial; throttle pode ser abusado para DoS |
 | TM-09 | I/T | F3/F4 acesso aos arquivos no SO | 4×5=20 | ACL do SO, backup, segregação e criptografia planejada | 4×5=20 | Open |
-| TM-10 | T/E | F9 dependência comprometida | 3×5=15 | Pinned scanner versions, verified Gitleaks binary, SAST/SCA/secret scanning, CI and Dependabot | 3×5=15 | Pipeline configured; scan results and merge enforcement pending |
+| TM-10 | T/E | F9 dependência comprometida | 3×5=15 | Pinned scanner versions, verified Gitleaks binary, SAST/SCA/secret scanning, CI and Dependabot | 3×5=15 | Pipeline scans passed at documented baseline; merge enforcement pending |
 | TM-11 | I/T | F1 exposição remota / requisições cross-origin | 4×5=20 | Bind loopback, CORS/XSRF, static serving desabilitado | 2×5=10 | Configured; network test pending |
 | TM-12 | R/T | F2 adulteração do histórico ou logs pelo operador | 3×5=15 | Authenticated ISMS change history and offline external checkpoint; auth events remain local | 3×5=15 | Partially mitigated; independent retention required |
 
@@ -82,4 +82,8 @@ SEC-15–17: authenticated ISMS audit chain, external checkpoint verification an
 
 ### Audit integrity acceptance evidence
 
-See [SAR-ATI-001 — Revision 2](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual, automated and supplementary evidence traceability of SEC-15–17. Checkpoint/CLI/CSV structural consistency was confirmed for sequences 0/7; this does not independently authenticate HMACs or establish external custody. ATI-F01 confirms redundant logging in six of seven sampled events, with remediation open; it does not demonstrate chain compromise. TM-19 implementation passed the scoped acceptance; TM-20 remains dependent on the latest trusted externally retained checkpoint; TM-21 remains a residual key-management risk. No residual risk scores are reduced solely because acceptance tests passed.
+See [SAR-ATI-001 — Revision 2](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual, automated and supplementary evidence traceability of SEC-15–17. Checkpoint/CLI/CSV structural consistency was confirmed for sequences 0/7; this does not independently authenticate HMACs or establish external custody. ATI-F01 confirms redundant logging in six of seven sampled events, with subsequent implementation remediation and automated regression passed; local regression pending; it does not demonstrate chain compromise. TM-19 implementation passed the scoped acceptance; TM-20 remains dependent on the latest trusted externally retained checkpoint; TM-21 remains a residual key-management risk. No residual risk scores are reduced solely because acceptance tests passed.
+
+## ASVS and internal control traceability
+
+[ASVS-GA-001](ASVS_GAP_ASSESSMENT.md) and [SCTM-001](SECURITY_CONTROL_MATRIX.md) link the existing threat model to requirement-level evidence and [SRP-001](SECURITY_REMEDIATION_PLAN.md). No risk scores or acceptance decisions changed.

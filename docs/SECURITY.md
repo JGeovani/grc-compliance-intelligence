@@ -76,8 +76,12 @@ See [Secure Evidence Guide](EVIDENCE_SECURITY.md). Attachment bytes are encrypte
 
 ## Audit Integrity Acceptance
 
-[Security Acceptance Report — ATI](acceptance/ATI_ACCEPTANCE_REPORT.md) records the author's 11/11 manual acceptance and verified 116-test / DevSecOps baseline. Revision 2 adds a nine-file evidence review, archive SHA-256, consistent checkpoint sequences 0/7 and CLI outputs, and six confirmed no-op updates (ATI-F01, remediation open). The original baseline MATCH remains author-reported. Independent HMAC verification and independent storage custody are not demonstrated; raw evidence and keys are not published. SEM and ATI together cover 22 reported manual criteria; general application acceptance, ASVS gap assessment and mandatory merge enforcement remain separate gates.
+[Security Acceptance Report — ATI](acceptance/ATI_ACCEPTANCE_REPORT.md) records the author's 11/11 manual acceptance and verified 116-test / DevSecOps baseline. Revision 2 adds a nine-file evidence review, archive SHA-256, consistent checkpoint sequences 0/7 and CLI outputs, and six confirmed no-op updates (ATI-F01, implementation remediated subsequently; local regression pending). The original baseline MATCH remains author-reported. Independent HMAC verification and independent storage custody are not demonstrated; raw evidence and keys are not published. SEM and ATI together cover 22 reported manual criteria; general application acceptance, ASVS gap assessment and mandatory merge enforcement remain separate gates.
 
 ## Audit quality regression assurance
 
-ATI-F01–ATI-F04 remediation passed 127/127 automated tests and all security jobs at implementation commit `f4b90da`. See [ATI improvement acceptance plan](acceptance/ATI_IMPROVEMENT_PLAN.md) for evidence and eight local regression criteria. No-op prevention retains authorization and integrity checks; presentation changes do not rewrite history or exports. Local manual regression acceptance and ASVS assessment remain pending.
+ATI-F01–ATI-F04 remediation passed 127/127 automated tests and all security jobs at implementation commit `f4b90da`. See [ATI improvement acceptance plan](acceptance/ATI_IMPROVEMENT_PLAN.md) for evidence and eight local regression criteria. No-op prevention retains authorization and integrity checks; presentation changes do not rewrite history or exports. Local manual regression acceptance remains pending; ASVS gap assessment is documented separately.
+
+## ASVS evidence review
+
+See [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md), [SCTM-001](SECURITY_CONTROL_MATRIX.md) and [SRP-001](SECURITY_REMEDIATION_PLAN.md). The scoped review does not establish ASVS compliance. No network deployment or real data processing is approved.
