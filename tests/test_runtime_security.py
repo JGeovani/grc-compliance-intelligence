@@ -37,6 +37,19 @@ class RuntimeHarnessTests(unittest.TestCase):
             runtime.ready(proc, 12345)
             self.assertEqual(request.call_count, 2)
 
+    def test_document_export_validates_schema_and_synthetic_row(self):
+        import csv
+        import io
+        out = io.StringIO(newline="")
+        writer = csv.writer(out)
+        writer.writerow(["id", "title", "version", "owner", "review_due", "status"])
+        writer.writerow(["D01", runtime.HTML, "1.0", "GRC", "2027-01-01", "Aprovado"])
+        data = out.getvalue().encode("utf-8-sig")
+        self.assertTrue(runtime.valid_documents_csv("documents.csv", data))
+        self.assertFalse(runtime.valid_documents_csv("history.csv", data))
+        self.assertFalse(runtime.valid_documents_csv("documents.csv", b"id,title\nD01,wrong"))
+        self.assertFalse(runtime.valid_documents_csv("documents.csv", b"\xff"))
+
     def test_upgrade_does_not_read_frames(self):
         with patch.object(runtime.http_client, "HTTPConnection") as factory:
             conn = factory.return_value

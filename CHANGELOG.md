@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 — In development
+- BRS runtime triage: Linux push 12/12, PR 11/12, author-reported Windows 4/12. Extend browser assertion timeout, add sanitized A05 diagnostics and Windows CI, use unique admin document export and validate CSV schema/fixture. BRS-F01 open: anonymous access to prepared synthetic CSV observed in Linux push; post-logout denial observed. No ASVS promotion or release approval.
 - Fix BRS startup name shadowing in HTTP helper; add four standard-library harness regression tests and sanitized failure locations. Both prior CI browser runs and the author’s Windows run stopped before security checks; rerun required.
 - BRS-001: add isolated real-browser and HTTP verification, 12 blocking checks, two media-access diagnostics, ten manual criteria and ASVS traceability. Initial browser installation failed on Ubuntu 26.04; pin browser runner to Ubuntu 24.04 and rerun. Execution evidence pending; no application/data changes.
 - ASVS-GA-001: versioned OWASP ASVS 5.0.0 gap assessment of all 70 L1 requirements and 31 selected higher-level requirements; SCTM-001 maps SEC-01–17; SRP-001 defines proposed remediation and release gates. No ASVS level claim.
