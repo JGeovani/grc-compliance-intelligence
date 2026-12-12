@@ -61,3 +61,7 @@ All ten manual criteria are pending. Use PASS / FAIL / INCONCLUSIVE / NOT RUN, w
 ## Release decision
 
 Review exact commit's browser job, existing CI and security scans, diagnostic results, manual acceptance and G01/G06 residuals. No production exposure, real data processing, merge or release authorized by this plan. Runtime SCA remains separate from test-tool dependency governance. No branch rule is changed.
+
+## Initial CI infrastructure triage
+
+The first PR browser job ([48923341414](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/48923341414)) installed Python dependencies successfully but failed before tests: ubuntu-latest resolved to Ubuntu 26.04, unsupported by Playwright 1.57.0. Pin the browser runner to Ubuntu 24.04 (supported by the selected browser tooling); retain the browser installation and all blocking checks. This is an infrastructure failure, not an application finding or a PASS. Re-execution required.
