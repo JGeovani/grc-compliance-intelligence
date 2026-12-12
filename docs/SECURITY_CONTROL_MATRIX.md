@@ -35,3 +35,5 @@ TM-07/TM-08: AI input/output restrictions, fixed loopback endpoint, consent, tim
 [BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) adds planned runtime evidence for SEC-01/02/04/06/07/09/13/15/17, with individual ASVS mappings and limitations. No internal control status or risk score changed before execution review.
 
 Runtime review at b273c89: SEC-02 remains P; BRS-F01 reproduced on Linux and Windows. No risk score changes or approval. See [remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md).
+
+SED-001 implements the offline delivery boundary in manage_exports.py and tests/test_exports.py; SEC-02/13 remain P pending evidence and residual review. No risk score change. See [SED-001](acceptance/SED_ACCEPTANCE_PLAN.md).

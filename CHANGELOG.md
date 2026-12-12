@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 — In development
+- SED-001: replace protected browser file downloads with authenticated offline CLI, exclusive local delivery, final permission recheck, session logout, original report and attachment contracts; AI JSON literal session copy. Add export regression tests, browser A12 transition, documentation and acceptance criteria. BRS-F01 remediation submitted; verification pending; no schema/key migration.
 - Review b273c89 cross-platform runtime results: 3 × 12/12, Windows push 9/12 (A10); A05 passed all four. Synchronize selected-record form in A10 and add sanitized failure diagnostics. BRS-F01 reproduced in three complete runs; explicit release blocker, remediation decision record, ASVS 8.3.1 I → P. No application/data changes.
 - BRS runtime triage: Linux push 12/12, PR 11/12, author-reported Windows 4/12. Extend browser assertion timeout, add sanitized A05 diagnostics and Windows CI, use unique admin document export and validate CSV schema/fixture. BRS-F01 open: anonymous access to prepared synthetic CSV observed in Linux push; post-logout denial observed. No ASVS promotion or release approval.
 - Fix BRS startup name shadowing in HTTP helper; add four standard-library harness regression tests and sanitized failure locations. Both prior CI browser runs and the author’s Windows run stopped before security checks; rerun required.

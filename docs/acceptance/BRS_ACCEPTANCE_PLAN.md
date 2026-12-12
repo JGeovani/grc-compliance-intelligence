@@ -1,6 +1,6 @@
 # Browser & Runtime Security Verification — BRS-001
 
-**Revision:** 2 | **Date:** 2026-12-12 | **Status:** runtime evidence reviewed; BRS-F01 open; cross-platform regression and manual acceptance pending.  
+**Revision:** 3 | **Date:** 2026-12-12 | **Status:** historical runtime evidence retained; SED-001 implemented; new regression and manual acceptance pending.  
 Scope: local synthetic Streamlit application, real Chromium and HTTP/WebSocket requests. Related: [ASVS-GA-001](../ASVS_GAP_ASSESSMENT.md), G01/G06 in [SRP-001](../SECURITY_REMEDIATION_PLAN.md). This is first-party regression testing, not a penetration test or ASVS level assessment.
 
 ## Automated verification
@@ -20,9 +20,9 @@ Run `python tests/runtime_security.py` explicitly. The suite starts a separate s
 | BRS-A09 | Analyst write UI available; admin export/audit UI absent | 8.2.1 |
 | BRS-A10 | Synthetic HTML marker remains literal in record form; no matching image or script marker | 1.2.1, 3.2.2 (sample only) |
 | BRS-A11 | Offline account disable followed by rerun rejects prior session | 7.4.2 |
-| BRS-A12 | Admin verifies authenticated ISMS history and downloads synthetic CSV | 8.2.1, 16.4.2 (positive control) |
+| BRS-A12 | Admin verifies authenticated ISMS history; sampled former download surfaces have no download widget; offline CLI documents/review/attachment positive controls | 8.2.1, 16.4.2 (positive control) |
 
-Two **nonblocking diagnostic observations** are printed separately, not counted as PASS: BRS-D01 attempts the exact prepared media URL from an unrelated anonymous browser context; BRS-D02 repeats after admin logout. Matching bytes = OBSERVED_ACCESS, explicit HTTP denial/not found = OBSERVED_DENIAL, other result = INCONCLUSIVE. No URL or raw bytes are printed. OBSERVED_ACCESS is an open authorization/lifecycle finding (8.2.1, 8.2.2, 7.4.1); OBSERVED_DENIAL does not prove universal media authorization. Any inconclusive result requires manual follow-up. Green CI means the blocking assertions passed, not that diagnostics are acceptable. Release risk disposition is required. Previously delivered files cannot be revoked.
+Historical BRS-D01/D02 diagnostics (before SED-001) replayed a prepared synthetic CSV URL before/after logout; the original results below are retained. With SED-001, no protected browser download is prepared; A12 checks sampled UI surfaces and offline CLI delivery. The diagnostic label is NOT_APPLICABLE_NO_PROTECTED_MEDIA, not OBSERVED_DENIAL or proof of universal framework resource authorization. See [SED-001](SED_ACCEPTANCE_PLAN.md).
 
 A failed blocking check exits nonzero; subsequent checks are not executed and must not be reported as passed. Setup/cleanup failure is nonzero. The suite is deliberately not included in unittest discovery, so ordinary backend tests do not require a browser.
 
@@ -50,8 +50,8 @@ Use a fresh disposable checkout/data directory with explicit GRC_DB_PATH, GRC_AU
 | BRS-M03 | Cross-origin and method behavior | Review actual origin/preflight and upload method; compare allowed and rejected requests on disposable instance; no broad claim from A03/A04 | 3.5.1, 3.5.2, 3.5.3 |
 | BRS-M04 | Password entry | Paste and password-manager behavior, Unicode round trip, masked entry; no credentials captured | 6.2.6, 6.2.7, 6.2.8 |
 | BRS-M05 | Session lifecycle | Logout, back/reload, new login invalidates old session, idle/absolute expiry and account disable; inspect visible DOM/cache/storage without collecting tokens | 7.2.4, 7.4.1, 7.4.2, 14.3.1 |
-| BRS-M06 | Role and ownership | Separate viewer/analyst/admin sessions; synthetic attachment owned by one analyst not listed/verified by another; admin download positive | 8.2.1, 8.2.2, 8.3.1 |
-| BRS-M07 | Prepared media access | Review D01/D02 and repeat with synthetic vault download and review package; distinguish matching bytes, denial and inconclusive; record residual finding if accessible | 8.2.1, 8.2.2, 7.4.1 |
+| BRS-M06 | Role and ownership | Separate viewer/analyst/admin sessions; synthetic attachment owned by one analyst not listed/verified by another; admin offline CLI attachment export positive | 8.2.1, 8.2.2, 8.3.1 |
+| BRS-M07 | Prepared media access | Review historical D01/D02; inspect former protected download surfaces and CLI exports per SED-001; record any remaining media publication or inconclusive result | 8.2.1, 8.2.2, 7.4.1 |
 | BRS-M08 | Safe rendering and errors | Inert text marker in record and audit viewer; malformed input and missing disposable key fail securely without internal details | 1.2.1, 3.2.2, 16.5.1, 16.5.3 |
 | BRS-M09 | Data minimization | Inspect selected response payloads and URLs for unnecessary fields or credential material; record only field categories, not values | 14.2.1, 15.3.1 |
 | BRS-M10 | Historical preservation | Verify existing ATI regression separately using its plan; no production data changes by BRS suite; preserve checkpoint and historical events | 16.4.2, 16.5.3 |
@@ -90,3 +90,7 @@ The successful Linux push run explicitly reported BRS-D01 OBSERVED_ACCESS and BR
 All four passed A05. Windows A10 failed at the Title value assertion in one run; a stale form during Streamlit rerun is a hypothesis, not a confirmed root cause. Scope the record selector and wait for the selected form with disabled ID and exact D01 value before asserting literal HTML and no execution. Add sanitized counts on failure. No assertion is removed and no retry converts a failed security assertion into PASS. The author's local Windows rerun remains pending. All four used Streamlit 1.68.0, Playwright 1.57.0 and Chromium 143.0.7499.4; Python 3.12.16 on Linux and 3.12.10 on Windows. [PR CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099115) passed 132 tests; [push CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094979), [push DevSecOps](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094976) and [PR DevSecOps](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099177) also completed successfully. These results apply to b273c89, not subsequent commits.
 
 BRS-F01 reproduced in all three completed A12 runs, including Windows. D02 denial observed in those same three runs; no inference about all resources or prior delivered bytes. Release remains blocked by the open finding, regardless of green blocking assertions. See [BRS-F01 remediation decision record](BRS_F01_REMEDIATION_PLAN.md). No application code, schema, existing data or keys changed in this review.
+
+## SED-001 architecture transition
+
+At 2859f04, all four browser jobs passed 12/12 while D01 access and D02 denial reproduced in each. See [SED-001](SED_ACCEPTANCE_PLAN.md) for links and new acceptance criteria. A12 now verifies history and sampled browser surfaces without protected download widgets, then stops the disposable server and exports documents, review ZIP and original attachment through the authenticated CLI. No prior diagnostic is erased or reclassified as denial. New CI and manual evidence pending.

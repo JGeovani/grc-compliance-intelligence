@@ -87,3 +87,7 @@ See [SAR-ATI-001 — Revision 2](acceptance/ATI_ACCEPTANCE_REPORT.md) for manual
 ## ASVS and internal control traceability
 
 [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md) and [SCTM-001](SECURITY_CONTROL_MATRIX.md) link the existing threat model to requirement-level evidence and [SRP-001](SECURITY_REMEDIATION_PLAN.md). No risk scores or acceptance decisions changed.
+
+## SED-001 delivery boundary update
+
+BRS-F01 confirmed the prepared-media authorization gap on prior builds. Remove all protected browser file publication; F5/F12 now flow through authenticated offline manage_exports.py to an operator-selected local directory. Browser still renders authorized data; AI JSON is session-only literal text for copy. Local OS/ACL, delivered plaintext files, concurrent revocation window and interrupted writes are residual risks. TM-05/TM-15 residual scores are not revised pending SED acceptance. No network deployment, new role or schema. See [Secure Export](SECURE_EXPORT.md).

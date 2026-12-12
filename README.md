@@ -104,7 +104,7 @@ O workflow `.github/workflows/ci.yml` executa testes em Python 3.12 para pushes,
 
 ## Review Package
 
-Na seção Audit Trail & Exports, o pacote ZIP reúne tabelas do ISMS, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
+Using the authenticated offline CLI (see [Secure Export](docs/SECURE_EXPORT.md)), the review ZIP contains tabelas do ISMS, catálogo, checklist detalhado, cobertura ISO, alertas e indicadores calculados a partir de uma leitura consistente. O manifesto registra SHA-256 de cada arquivo. Hashes não autenticam a autoria nem comprovam a validade das evidências. A exportação CSV neutraliza prefixos comuns de fórmulas em células textuais.
 
 ## Release Notes
 
@@ -179,3 +179,7 @@ ATI-F01–ATI-F04 remediation is submitted for review: validated no-op preventio
 ### Browser & Runtime Security Verification
 
 [BRS-001](docs/acceptance/BRS_ACCEPTANCE_PLAN.md) adds a separate real Chromium/HTTP regression workflow with disposable accounts, data and keys. Twelve blocking checks, two nonblocking media-access diagnostics and ten manual criteria. At b273c89, three Linux/Windows runs passed 12/12 and one Windows run stopped at A10 (9/12). BRS-F01 reproduced in all three complete runs: anonymous prepared CSV access. Release remains blocked; see [remediation decision record](docs/acceptance/BRS_F01_REMEDIATION_PLAN.md). Existing data and application behavior are unchanged by the test review.
+
+### Secure Export & Delivery (SED-001)
+
+BRS-F01 remediation replaces browser file downloads with authenticated offline exports. Stop Streamlit, use the same database/key configuration, and run `python manage_exports.py documents --username admin-local --out-dir <existing-protected-directory>` (replace placeholders). Existing CSV, review ZIP, original attachment and prompt contracts are preserved; session-only AI JSON is copied from its authorized view. See [Secure Export](docs/SECURE_EXPORT.md) and [SED acceptance plan](docs/acceptance/SED_ACCEPTANCE_PLAN.md). No schema or key migration. Verification and release disposition pending.

@@ -1,7 +1,6 @@
 """Offline delivery and browser media regressions with disposable data."""
 import ast
 from datetime import date
-from io import BytesIO
 import json
 import hashlib
 from pathlib import Path
@@ -147,6 +146,28 @@ class ExportTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 exports.main(["documents", "--username", "admin", "--out-dir", str(self.out)])
             login.assert_not_called()
+
+    def test_tampered_attachment_denied_without_output(self):
+        vault = evidence_vault.EvidenceVault(self.g["analyst"])
+        meta = vault.upload("E02", "sample.txt", b"synthetic evidence", synthetic=True)
+        with core.connect(self.db) as db:
+            db.execute("UPDATE evidence_attachments SET ciphertext=zeroblob(length(ciphertext))")
+        with self.assertRaises(evidence_vault.IntegrityError):
+            exports.export_file(self.g["admin"], "attachment", self.out, meta["attachment_id"])
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_cli_denies_invalid_credentials_and_viewer(self):
+        with patch.object(security, "AUTH_DB", self.store.path), patch.object(core, "DB", self.db):
+            for user, password in (("admin", "wrong-synthetic-password"), ("viewer", "synthetic-test-password")):
+                with patch("getpass.getpass", return_value=password), self.assertRaises(SystemExit) as cm:
+                    exports.main(["documents", "--username", user, "--out-dir", str(self.out)])
+                self.assertEqual(cm.exception.code, 1)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_write_failure_removes_incomplete_file(self):
+        with patch("os.fsync", side_effect=OSError("synthetic write failure")), self.assertRaises(OSError):
+            exports.export_file(self.g["admin"], "documents", self.out)
+        self.assertEqual(list(self.out.iterdir()), [])
 
     def test_no_application_download_widgets(self):
         root = Path(exports.__file__).parent

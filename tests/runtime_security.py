@@ -338,6 +338,22 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
                 mark()
 
                 current = "BRS-A12"
+                # Provision and seed a synthetic attachment in the isolated vault.
+                offline(work, dict(env, RUNTIME_PASSWORD=passwords["admin"]), """
+import os
+import core
+import evidence_vault
+from security import AuthStore
+from secure_store import Gateway
+store = AuthStore()
+token = store.login("runtime-admin", os.environ["RUNTIME_PASSWORD"])
+try:
+    evidence_vault.provision_key(evidence_vault.key_path())
+    evidence_vault.EvidenceVault(Gateway(store, token, core.DB)).upload(
+        "E02", "runtime.txt", b"synthetic runtime evidence", synthetic=True)
+finally:
+    store.logout(token)
+""")
                 dp = admin.new_page()
                 dp.goto(base)
                 login(dp, "admin", passwords["admin"])
@@ -359,8 +375,17 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
                 dp.get_by_role("button", name="Analyze evidence", exact=True).click()
                 expect(dp.get_by_text("Copy analysis JSON from this authenticated session", exact=False)).to_be_visible()
                 expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
+                with browser.new_context() as anonymous:
+                    anon = anonymous.new_page()
+                    anon.goto(base)
+                    expect(anon.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
+                    expect(anon.get_by_text("Copy analysis JSON from this authenticated session", exact=False)).to_have_count(0)
+                module(dp, "Secure Evidence Management")
+                expect(dp.get_by_text("Export verified original bytes using the authenticated local CLI: attachment.", exact=True)).to_be_visible()
+                expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
                 signout(dp)
                 expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
+                expect(dp.get_by_text("Copy analysis JSON from this authenticated session", exact=False)).to_have_count(0)
                 # No media URL exists to replay. Do not claim HTTP denial.
                 print("BRS-D01/D02: NOT_APPLICABLE_NO_PROTECTED_MEDIA (sampled UI; see static regression)", flush=True)
                 # Stop the disposable server before CLI login.
@@ -371,11 +396,27 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
 import os
 from unittest.mock import patch
 import manage_exports
+import core
+from pathlib import Path
+from zipfile import ZipFile
+import hashlib
+import json
+with core.connect(core.DB) as db:
+    attachment = db.execute("SELECT attachment_id FROM evidence_attachments").fetchone()[0]
+args = ["--username", "runtime-admin", "--out-dir", os.environ["RUNTIME_OUTPUT"]]
 with patch("getpass.getpass", return_value=os.environ["RUNTIME_PASSWORD"]):
-    manage_exports.main(["documents", "--username", "runtime-admin", "--out-dir", os.environ["RUNTIME_OUTPUT"]])
+    manage_exports.main(["documents", *args])
+    manage_exports.main(["review", *args])
+    manage_exports.main(["attachment", *args, "--attachment-id", attachment])
+root = Path(os.environ["RUNTIME_OUTPUT"])
+with ZipFile(next(root.glob("grc-review-*.zip"))) as z:
+    manifest = json.loads(z.read("manifest.json"))
+    if not all(hashlib.sha256(z.read(name)).hexdigest() == digest for name, digest in manifest["files"].items()):
+        raise AssertionError("Manifest mismatch")
 """)
                     exported = Path(output) / "documents.csv"
                     require(valid_documents_csv(exported.name, exported.read_bytes()))
+                    require((Path(output) / "runtime.txt").read_bytes() == b"synthetic runtime evidence")
                 mark()
             finally:
                 browser.close()

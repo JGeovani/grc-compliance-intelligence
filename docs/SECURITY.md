@@ -31,7 +31,7 @@ Use o nome real de cada conta. Informe e confirme uma nova senha exclusiva de 15
 |---|---|---|---|
 | Read ISMS records | Yes | Sim | Yes |
 | Create/update ISMS records | No | Yes | Sim |
-| GRC Assistant (own analysis JSON export) | No | Yes | Sim |
+| GRC Assistant (own analysis JSON copy) | No | Yes | Yes |
 | Export ISMS tables/review package | No | Não | Yes |
 | Audit Trail & Security Events | No | Não | Yes |
 | Account provisioning/revocation | No | Não | OS operator via CLI, not UI |
@@ -92,4 +92,8 @@ See [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md), [SCTM-001](SECURITY_CONTROL_MATRIX.md
 
 ## Prepared media authorization — open release blocker
 
-BRS-F01 was reproduced in Linux and Windows CI: an unrelated anonymous browser context received the exact prepared synthetic CSV while the admin session was active. Do not use browser downloads for confidential data or expose this laboratory to a network. This is not evidence of access to real data or every media resource. [Remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md) defines alternatives and acceptance gates; the existing browser download workflow has not yet been replaced.
+BRS-F01 was reproduced in Linux and Windows CI: an unrelated anonymous browser context received the exact prepared synthetic CSV while the admin session was active. Do not use browser downloads for confidential data or expose this laboratory to a network. This is not evidence of access to real data or every media resource. [Remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md) defines alternatives and acceptance gates; SED-001 replaces the browser download workflow with authenticated offline delivery. Verification remains pending; see [Secure Export](SECURE_EXPORT.md).
+
+## Secure Export & Delivery
+
+All protected browser download widgets removed. Use [manage_exports.py](SECURE_EXPORT.md) with fresh interactive authentication, server-side role checks and exclusive local file creation. The AI report is literal session text for copy. No new schema, key or report contract; local OS and destination trusted. Stop old Streamlit instances before use. [SED-001 acceptance](acceptance/SED_ACCEPTANCE_PLAN.md) remains pending; no release approval.

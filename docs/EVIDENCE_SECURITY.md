@@ -30,7 +30,7 @@ The default key is data/evidence.key, excluded from Git. Prefer setting GRC_EVID
 | Prepare verified download | No | No | Yes |
 | Verify/list custody chain | No | No | Yes |
 
-The Gateway rechecks permissions for each vault operation; the analyst's ownership check is server-side. The local OS operator and Python process are trusted. A prepared download may remain accessible for the active browser session; logout cannot revoke already-delivered content. No actual receipt is inferred from a preparation event.
+The Gateway rechecks permissions for each vault operation; the analyst's ownership check is server-side. The local OS operator and Python process are trusted. SED-001 removes browser attachment download preparation; use the authenticated offline CLI in [Secure Export](SECURE_EXPORT.md). Logout cannot revoke already-delivered local files. No actual receipt is inferred from a preparation event.
 
 ## Custody and tamper detection
 
@@ -40,7 +40,7 @@ UPLOAD, VERIFY and DOWNLOAD_PREPARED events carry sequence, UTC timestamp, authe
 
 1. Sign in as analyst, open Secure Evidence Management and upload a synthetic TXT linked to E02. Confirm the upload checkbox.
 2. Verify integrity; sign in as another analyst and confirm the first analyst's attachment is not visible. Viewer cannot open the module.
-3. Sign in as admin, verify and prepare a download; compare the downloaded SHA-256 with the displayed digest using Get-FileHash.
+3. Sign in as admin, verify integrity and record the synthetic attachment ID. Stop Streamlit and export via manage_exports.py attachment as described in [Secure Export](SECURE_EXPORT.md); compare the local file SHA-256 with the displayed digest using Get-FileHash.
 4. Verify the custody chain and confirm the event names, actor and sequence. Do not manipulate the live database or key.
 5. Run unit tests and review CI/SAST/SCA/secret scans; exercise tampering only in isolated test databases.
 

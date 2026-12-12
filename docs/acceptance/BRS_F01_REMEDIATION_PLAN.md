@@ -1,6 +1,6 @@
 # Prepared Media Authorization — BRS-F01
 
-**Date:** 2026-12-12 | **Status:** confirmed / OPEN / release blocker  
+**Date:** 2026-12-12 | **Status:** confirmed / remediation implemented / verification pending / release blocker  
 **Owner:** project maintainer (proposed) | **Priority:** High (proposed release priority; not CVSS)  
 **Baseline:** [b273c89](https://github.com/JGeovani/grc-compliance-intelligence/commit/b273c89e2ad039416c0786e7cb04018a061f3114) | G06, SEC-02; ASVS v5.0.0-8.2.1, 8.2.2, 8.3.1.
 
@@ -19,13 +19,13 @@ Source review shows authorization at the Gateway before generation of bytes, fol
 | evidence_ui.py | Verified original attachment bytes | admin evidence_download; existing custody and integrity verification |
 | ai_ui.py | Session analysis JSON | analyst/admin AI permission; own session |
 
-## Proposed decision (not approved or implemented)
+## Approved decision — offline CLI
 
 Prefer a local authenticated export CLI for database-backed files in this local laboratory. Eliminate protected browser media publication rather than depend on opaque resource identifiers. Reuse AuthStore, Gateway, existing safe CSV/ZIP generators, verified history and EvidenceVault. Require a fresh password prompt without echo, role checks, exclusive file creation in an operator-selected protected directory, and session revocation in finally. Stop the app before offline exports: existing single-session policy means fresh login invalidates the previous session for that account. Preserve schemas, original bytes, CSV formula protection, ZIP manifest and historical custody semantics. For session-only AI JSON, render literal text for authorized copy, preserving the report JSON; no new persistence. Prompt can be copied from the existing authorized view. Revisit browser download usability after a dedicated delivery architecture is approved.
 
 Alternative: retain browser file downloads through a separately designed authenticated delivery endpoint, enforcing authorization on every request, object/session binding, expiry/revocation and secure transport as appropriate. Requires integration review, additional attack surface and regression tests; do not implement by relying solely on an unguessable URL or modifying undocumented Streamlit internals.
 
-Neither option is yet approved. No source behavior or stored data changed by this decision record. Until remediation, use synthetic data only; no network exposure, release or confidential downloads.
+The maintainer approved the offline CLI. Implementation is recorded in [Secure Export](../SECURE_EXPORT.md) and [SED-001 acceptance plan](SED_ACCEPTANCE_PLAN.md). The browser endpoint alternative is deferred. No schema/key migration; no release or network exposure. Verification remains pending.
 
 ## Proposed acceptance gates
 
@@ -42,4 +42,4 @@ Neither option is yet approved. No source behavior or stored data changed by thi
 
 For the offline option, demonstrate absence of protected browser media generation plus positive/negative CLI authorization and file integrity tests; do not label an absent URL as observed HTTP denial. For a browser endpoint, exercise actual authenticated and unauthorized delivery before and after revocation. Existing delivered files cannot be recalled. Record exact commit and residual risks. ASVS statuses remain partial until evidence review. No production or ASVS compliance claim.
 
-**Decision required:** confirm offline export architecture versus authenticated browser delivery before replacing existing workflows.
+**Decision:** offline authenticated CLI implemented. Closure requires SED-001 evidence review; the finding remains a release blocker until verified.
