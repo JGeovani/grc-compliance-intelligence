@@ -17,3 +17,22 @@ exports/
 baseline-v04*.json
 ollama-v04*.json
 hybrid-v04*.json
+
+# Auth DB and backups must not be committed
+data/auth.db*
+
+# Local security tooling and reports
+.security-venv/
+security-reports/
+
+# Evidence encryption keys and local evidence backups
+*.key
+data/evidence.key*
+
+# Local audit key and checkpoints
+*.key
+checkpoint-*.json
+data/audit.key*
+
+# Disposable browser verification tooling
+.browser-venv/

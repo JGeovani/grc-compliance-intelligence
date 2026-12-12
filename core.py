@@ -5,6 +5,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from datetime import date, timedelta
 import pandas as pd
+from input_validation import validate_row
+from sql_queries import READ_QUERIES, WRITE_QUERIES
+import audit_trail
 
 DB = Path(os.environ.get('GRC_DB_PATH', Path(__file__).parent / 'data' / 'grc.db'))
 SCHEMA = '''
@@ -35,6 +38,9 @@ def init(path=DB, today=None):
     d=lambda n:(today+timedelta(days=n)).isoformat()
     with connect(path) as c:
         c.executescript(SCHEMA)
+        c.execute('BEGIN IMMEDIATE')
+        if 'actor' not in [r[1] for r in c.execute('PRAGMA table_info(changes)')]:
+            c.execute('ALTER TABLE changes ADD COLUMN actor TEXT')
         if c.execute('SELECT count(*) FROM controls').fetchone()[0]: return
         controls=[
         ('A.5.1','Organizacional','Diretrizes de segurança','Política interna necessária','Sim','Conforme','GRC'),
@@ -61,28 +67,35 @@ def init(path=DB, today=None):
 
 def read(table,path=DB):
     if table not in TABLES+['changes']: raise ValueError('Tabela inválida')
-    with connect(path) as c: return pd.read_sql_query(f'SELECT * FROM {table} ORDER BY id',c)
+    with connect(path) as c: return pd.read_sql_query(READ_QUERIES[table],c)
 
-def save(table, row, path=DB):
+def save(table, row, path=DB, *, actor=None, audit_required=False, audit_key_file=None):
+    """Return True for a committed change, False for a validated no-op."""
     import json
     if table not in TABLES: raise ValueError('Tabela inválida')
     with connect(path) as c:
+        c.execute('BEGIN IMMEDIATE')
         c.row_factory=sqlite3.Row
-        cols=[r['name'] for r in c.execute(f'PRAGMA table_info({table})')]
-        if set(row)!=set(cols): raise ValueError('Campos inválidos')
-        for k,v in row.items():
-            if k in ('due','review_due','collected','valid_until'): date.fromisoformat(v)
-            if k in ('id','owner','description','title','finding','action','campaign','asset','audience','reference','version') and not str(v).strip(): raise ValueError(f'{k}: obrigatório')
-        old=c.execute(f'SELECT * FROM {table} WHERE id=?',(row['id'],)).fetchone()
+        prepared = audit_trail.prepare_write(c, required=audit_required, key_file=audit_key_file)
+        cols, select_query, upsert_query = WRITE_QUERIES[table]
+        row=validate_row(table,row,cols)
+        old=c.execute(select_query,(row['id'],)).fetchone()
         if table=='evidence' and row['status']=='Validada' and row['collected']>date.today().isoformat(): raise ValueError('Evidência futura não pode ser validada')
-        c.execute(f'INSERT INTO {table} ({",".join(cols)}) VALUES ({",".join("?" for _ in cols)}) ON CONFLICT(id) DO UPDATE SET '+','.join(f'{k}=excluded.{k}' for k in cols if k!='id'),[row[k] for k in cols])
-        c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data) VALUES (?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False)))
+        if prepared is not None and (not isinstance(actor, str) or not actor.strip()):
+            raise audit_trail.AuditIntegrityError('Protected changes require an actor.')
+        # Compare normalized values under the same write lock, after integrity and input checks.
+        if old is not None and dict(old) == row:
+            return False
+        c.execute(upsert_query,[row[k] for k in cols])
+        cursor = c.execute('INSERT INTO changes(entity,record_id,operation,old_data,new_data,actor) VALUES (?,?,?,?,?,?)',(table,row['id'],'UPDATE' if old else 'INSERT',json.dumps(dict(old),ensure_ascii=False) if old else None,json.dumps(row,ensure_ascii=False),actor))
+        audit_trail.append(c, prepared, cursor.lastrowid)
+    return True
 
 def snapshot(path=DB):
     # Uma transação de leitura garante consistência entre as tabelas.
     with connect(path) as c:
         c.execute('BEGIN')
-        return {t:pd.read_sql_query(f'SELECT * FROM {t} ORDER BY id', c) for t in TABLES}
+        return {t:pd.read_sql_query(READ_QUERIES[t], c) for t in TABLES}
 
 def metrics(s,today=None):
     now=(today or date.today()).isoformat(); c=s['controls']; a=c[c.applicable==1]; e=s['evidence']; act=s['actions']; r=s['risks']; w=s['awareness']; docs=s['documents']; req=s['requirements']; req=req[req.id.isin(['4','5','6','7','8','9','10'])]

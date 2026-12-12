@@ -78,74 +78,87 @@ def coverage(snapshot):
                 controls_evaluated=int(((c.scope == "Aplicável") & (c.assessment != "Não avaliado")).sum()),
                 requirements_total=len(r), requirements_evaluated=int((r.assessment != "Não avaliado").sum()))
 
-def render(snapshot, path):
+def render(snapshot, gateway, permissions):
     import streamlit as st
     import core
     import reporting
     import sqlite3
-    st.subheader("Cobertura ISO 27001 — catálogo e checklist detalhado")
-    st.info("Referências e perguntas autorais. Não é texto normativo nem auditoria formal. "
-            "Controles ainda não analisados permanecem com aplicabilidade pendente. "
-            "As cláusulas detalhadas são independentes dos sete macrotemas históricos.")
+    import terminology
+    st.subheader("ISO 27001 Coverage — Catalog & Detailed Checklist")
+    st.info("Original reference summaries and questions; not normative text or a formal audit. "
+            "Unreviewed controls remain pending. "
+            "Detailed clauses are independent of the seven legacy clause groups.")
     k = coverage(snapshot)
     for col, (label, value) in zip(st.columns(3), [
-        ("Controles com decisão de escopo", f"{k['scope_decided']}/{k['controls_total']}"),
-        ("Controles aplicáveis avaliados", str(k["controls_evaluated"])),
-        ("Itens detalhados avaliados", f"{k['requirements_evaluated']}/{k['requirements_total']}")]):
+        ("Controls with scope decision", f"{k['scope_decided']}/{k['controls_total']}"),
+        ("Applicable controls assessed", str(k["controls_evaluated"])),
+        ("Detailed requirements assessed", f"{k['requirements_evaluated']}/{k['requirements_total']}")]):
         col.metric(label, value)
-    mode = st.radio("Visão", ["Anexo A", "Cláusulas 4–10"], horizontal=True)
+    mode = st.radio("View", ["Annex A", "Clauses 4–10"], horizontal=True)
     states = ["Não avaliado", "Conforme", "Parcial", "Não conforme"]
-    if mode == "Anexo A":
+    if mode == "Annex A":
         df = control_view(snapshot)
-        theme = st.selectbox("Filtrar categoria", ["Todas"] + [x[0] for x in _GROUPS.values()])
+        theme = st.selectbox("Filter category", ["Todas"] + [x[0] for x in _GROUPS.values()], format_func=terminology.label)
         filtered = df if theme == "Todas" else df[df.theme == theme]
-        st.dataframe(filtered, hide_index=True)
-        st.download_button("Exportar catálogo completo", reporting.safe_csv(df), "catalogo-iso.csv", "text/csv")
-        key = st.selectbox("Controle a revisar", filtered.id.tolist())
+        st.dataframe(terminology.display_frame(filtered), hide_index=True)
+        if "export" in permissions:
+            st.download_button("Export full catalog", gateway.csv(df), "catalogo-iso.csv", "text/csv")
+        if "write" not in permissions:
+            return
+        key = st.selectbox("Control to review", filtered.id.tolist())
         row = df[df.id == key].iloc[0]
         with st.form("catalog_" + key):
             st.caption(row.description)
             scope_opts = ["Pendente", "Aplicável", "Não aplicável"]
-            scope = st.selectbox("Decisão de aplicabilidade", scope_opts, index=scope_opts.index(row.scope))
-            reason = st.text_area("Justificativa da decisão", value=row.justification)
-            owner = st.text_input("Responsável", value=row.owner)
+            scope = st.selectbox("Applicability decision", scope_opts, index=scope_opts.index(row.scope), format_func=terminology.label)
+            reason = st.text_area("Decision justification", value=row.justification)
+            owner = st.text_input("Owner", value=row.owner)
             impl_opts = ["Não", "Parcial", "Sim"]
-            impl = st.selectbox("Implementação", impl_opts, index=impl_opts.index(row.implemented) if row.implemented in impl_opts else 0)
-            assessment = st.selectbox("Avaliação", states, index=states.index(row.assessment))
-            submitted = st.form_submit_button("Registrar decisão")
+            impl = st.selectbox("Implementation", impl_opts, index=impl_opts.index(row.implemented) if row.implemented in impl_opts else 0, format_func=terminology.label)
+            assessment = st.selectbox("Assessment", states, index=states.index(row.assessment), format_func=terminology.label)
+            submitted = st.form_submit_button("Record decision")
         if submitted:
             try:
                 if scope == "Pendente":
                     if row.scope != "Pendente":
-                        raise ValueError("Decisão existente: revisar a justificativa em vez de apagar o histórico.")
-                    st.info("Sem alteração; controle permanece pendente.")
+                        raise ValueError("Existing decision: revise justification instead of removing history.")
+                    st.info("No change; control remains pending.")
                 else:
                     if scope == "Não aplicável" and (impl != "Não" or assessment != "Não avaliado"):
-                        raise ValueError("Controle não aplicável: selecione implementação Não e avaliação Não avaliado.")
-                    core.save("controls", dict(id=key, theme=row.theme, description=row.description,
+                        raise ValueError("Not applicable: select implementation No and assessment Not assessed.")
+                    changed = gateway.save("controls", dict(id=key, theme=row.theme, description=row.description,
                               applicable=int(scope == "Aplicável"), justification=reason,
-                              implemented=impl, assessment=assessment, owner=owner), path)
-                    st.rerun()
-            except (ValueError, sqlite3.IntegrityError) as exc:
+                              implemented=impl, assessment=assessment, owner=owner))
+                    if changed:
+                        st.rerun()
+                    else:
+                        st.info("No changes detected. No audit event created.")
+            except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))
     else:
         df = requirement_view(snapshot)
-        st.dataframe(df, hide_index=True)
-        st.download_button("Exportar checklist detalhado", reporting.safe_csv(df), "checklist-iso.csv", "text/csv")
-        key = st.selectbox("Item a revisar", df.id.tolist())
+        st.dataframe(terminology.display_frame(df), hide_index=True)
+        if "export" in permissions:
+            st.download_button("Export detailed checklist", gateway.csv(df), "checklist-iso.csv", "text/csv")
+        if "write" not in permissions:
+            return
+        key = st.selectbox("Requirement to review", df.id.tolist())
         row = df[df.id == key].iloc[0]
         with st.form("req_" + key):
             st.caption(row.description)
-            assessment = st.selectbox("Avaliação", states, index=states.index(row.assessment))
-            owner = st.text_input("Responsável", value=row.owner)
-            notes = st.text_area("Evidências, lacunas e observações", value=row.notes)
-            submitted = st.form_submit_button("Registrar avaliação")
+            assessment = st.selectbox("Assessment", states, index=states.index(row.assessment), format_func=terminology.label)
+            owner = st.text_input("Owner", value=row.owner)
+            notes = st.text_area("Evidence, gaps and notes", value=row.notes)
+            submitted = st.form_submit_button("Record assessment")
         if submitted:
             try:
                 if assessment != "Não avaliado" and not notes.strip():
-                    raise ValueError("Registre a fundamentação da avaliação.")
-                core.save("requirements", dict(id=key, description=row.description,
-                          assessment=assessment, owner=owner, notes=notes), path)
-                st.rerun()
-            except (ValueError, sqlite3.IntegrityError) as exc:
+                    raise ValueError("Provide assessment rationale.")
+                changed = gateway.save("requirements", dict(id=key, description=row.description,
+                          assessment=assessment, owner=owner, notes=notes))
+                if changed:
+                    st.rerun()
+                else:
+                    st.info("No changes detected. No audit event created.")
+            except (ValueError, sqlite3.Error, OSError, PermissionError) as exc:
                 st.error(str(exc))

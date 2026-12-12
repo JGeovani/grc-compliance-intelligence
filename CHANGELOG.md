@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.0 — In development
+- BRS-001: add isolated real-browser and HTTP verification, 12 blocking checks, two media-access diagnostics, ten manual criteria and ASVS traceability. Initial browser installation failed on Ubuntu 26.04; pin browser runner to Ubuntu 24.04 and rerun. Execution evidence pending; no application/data changes.
+- ASVS-GA-001: versioned OWASP ASVS 5.0.0 gap assessment of all 70 L1 requirements and 31 selected higher-level requirements; SCTM-001 maps SEC-01–17; SRP-001 defines proposed remediation and release gates. No ASVS level claim.
+- Implement ATI-F01–ATI-F04: transactional no-op prevention after security checks, structured verified change viewer, UTC authentication timestamps and Integrity Scope presentation label. Preserve existing history and checkpoints; add regression tests and manual acceptance plan. Automated baseline `f4b90da`: 127/127 tests passed, all push/PR security jobs passed. Local manual regression acceptance pending.
+- SAR-ATI-001 Revision 2 (2026-12-11): reviewed nine technical evidence files, recorded archive SHA-256 and successful CRC/read check, verified structural checkpoint/CLI/CSV consistency and supplementary Git metadata. Original pre-change MATCH remains author-reported; independent HMAC authentication and external retention are not established.
+- Confirmed ATI-F01 by complete JSON object comparison: six no-op updates out of seven exported events (85.7% of this sample). Remediation remains open; no history, application code, raw evidence or keys changed or published.
+- Revision 1 documentation commit `2a5333b8` passed all four push/PR functional and security workflows.
+- Audit Trail Integrity & External Audit Checkpoint manual acceptance: 11/11 passed as reported by the author on 2026-12-10; screenshot observations and reported checkpoint outcomes documented in SAR-ATI-001.
+- Verified automated baseline: 116/116 tests, Bandit 0 medium/high findings (1,889 lines), pip-audit 0 known vulnerabilities reported (39 packages), Gitleaks passed both scopes; push and PR workflows succeeded.
+- Two manual milestones accepted (SEM and ATI, 22/22 criteria reported passed); four ATI usability/quality observations recorded for follow-up, no code or historical data changes.
+- Hardened corrupt-record handling, isolated test key paths from inherited local configuration, and ensured test backup connections close on Windows.
+- ISMS Audit Trail Integrity: explicit offline enrollment, authenticated legacy baseline, HMAC-linked post-enrollment changes, atomic rollback and fail-closed Gateway writes.
+- External Audit Checkpoint: authenticated enrollment/sequence/head snapshot, exclusive external JSON export and explicit prefix verification; 21 additional backend tests and one workspace test.
+- Secure Evidence Management manual acceptance: 11/11 passed as reported by the author on 2026-12-09, including matching original/downloaded SHA-256; documented in SAR-SEM-001.
+- Verified automated baseline: 94/94 tests, Bandit 0 medium/high findings (1,611 lines), pip-audit 0 known vulnerabilities reported (39 packages), and Gitleaks passed both scopes; push and PR CI succeeded.
+- Secure Evidence Management: synthetic text uploads, strict file validation, quotas, server-side ownership checks, AES-256-GCM encrypted BLOBs, SHA-256 verification, explicit offline key provisioning and HMAC-linked custody events.
+- Thirteen evidence security tests, one workspace test and viewer navigation assertion; no change to legacy evidence records or report contracts.
+- Previous SQL remediation passed all three DevSecOps jobs and functional CI.
+- Initial SAST triage: four B608 alerts addressed with fixed SQL statements and parameter binding; two additional regression tests. No scanner exclusions added for these alerts.
+- DevSecOps workflow: Bandit SAST, pip-audit SCA, checksum-verified Gitleaks secret scanning, weekly scheduled scans and short-lived evidence artifacts.
+- Pinned scanner versions and GitHub Action commit references; fail on findings or incomplete scans, no automatic vulnerability exceptions.
+- English technical naming standard and UI presentation labels; preserve v0.4 persisted enums, evidence bytes and report contracts.
+- Server-side input validation: field allowlist, type checks, length limits, control-character rejection, canonical dates and atomic write transaction before reading previous state.
+- Seven additional negative and compatibility tests; 78/78 passed in development CI.
+- Threat Modeling STRIDE, registro de ameaças e requisitos de segurança.
+- Autenticação local, provisionamento CLI, sessões revogáveis e RBAC no Gateway.
+- Redefinição offline de senhas com novo salt, revogação transacional de sessões, evento de segurança e três testes adicionais.
+- Migração idempotente de autoria do histórico e eventos de segurança.
+- Configuração loopback, testes negativos e guia de homologação. Sem exposição remota.
+
 ## 0.4.0 — 2026-12-09
 - Assistente de GRC com baseline determinística, integração opcional com Ollama e modo LLM experimental.
 - Análise de três evidências sintéticas, esquema JSON, verificação de trechos, consentimento explícito e revisão humana em sessão.
