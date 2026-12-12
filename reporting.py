@@ -38,3 +38,8 @@ def audit_pack(snapshot, today=None):
         for name, content in files.items(): archive.writestr(name, content)
         archive.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2))
     return out.getvalue()
+
+
+def alert_prompt(alerts):
+    """Preserve the existing prompt text and CSV contract."""
+    return 'Atue como assistente de GRC. Analise os alertas sintéticos abaixo; priorize pendências, explique incertezas e proponha próximos passos. Não invente evidências, não certifique conformidade e não altere registros. Separe fatos de hipóteses. Solicite revisão humana.\n\n'+alerts.to_csv(index=False)

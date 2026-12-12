@@ -32,7 +32,7 @@ statuses={'risks':['Aberto','Em tratamento','Tratado','Aceito'],'documents':['Ap
 def show(df): st.dataframe(terminology.display_frame(df),hide_index=True,use_container_width=True)
 def csv(df,name):
     if 'export' in permissions:
-        st.download_button('Export CSV',gateway.csv(df),name+'.csv','text/csv',key='csv_'+name)
+        st.caption('Export CSV using the authenticated local CLI: '+name)
 def pct(x): return 'N/A' if x is None else f'{x:.1f}%'
 if page=='Dashboard':
     st.subheader('Executive Overview')
@@ -45,7 +45,7 @@ if page=='Dashboard':
     st.caption('Compliance = conforming applicable controls / applicable controls; evidence coverage = applicable controls with at least one validated current evidence item / applicable controls. Training = completions / target. Open high/critical risks = residual score ≥15, not treated or accepted. Metrics do not replace audit judgment.')
 elif page=='GRC Assistant':
     gateway.require('ai')
-    ai_ui.render()
+    ai_ui.render(gateway)
 elif page=='Secure Evidence Management':
     gateway.require('evidence_read')
     evidence_ui.render(gateway,s,permissions)
@@ -97,13 +97,13 @@ elif page=='Intelligence & Alerts':
     result=core.alerts(s); show(result); csv(result,'alerts')
     st.subheader('AI Prompt Preparation')
     st.info('This module prepares prompts; GRC Assistant provides optional local analysis.')
-    prompt='Atue como assistente de GRC. Analise os alertas sintéticos abaixo; priorize pendências, explique incertezas e proponha próximos passos. Não invente evidências, não certifique conformidade e não altere registros. Separe fatos de hipóteses. Solicite revisão humana.\n\n'+result.to_csv(index=False)
+    prompt=reporting.alert_prompt(result)
     if 'ai' in permissions:
         gateway.require('ai')
         st.code(prompt,language='text')
     if 'export' in permissions:
         gateway.require('export')
-        st.download_button('Download prompt',prompt,'grc_prompt.txt')
+        st.caption('Export the prompt using the authenticated local CLI: prompt')
 else:
     gateway.require('audit')
     st.subheader('Change History & Exports')
@@ -125,8 +125,9 @@ else:
     st.caption('External checkpoint creation and comparison are offline CLI operations; local verification alone cannot detect all rollback.')
     st.subheader('Authentication & Authorization Events')
     st.dataframe(audit_ui.authentication_display(gateway.events()),hide_index=True)
-    for t in core.TABLES: st.download_button('Export '+t,gateway.csv(s[t]),t+'.csv','text/csv',key='export_'+t)
+    st.info('Authenticated local CLI exports only. Stop the application before exporting. See docs/SECURE_EXPORT.md.')
+    st.caption('Available: '+', '.join(core.TABLES)+', history, alerts, catalog, checklist, review, prompt.')
 
     st.subheader('ISMS Review Package')
     st.caption('Synthetic records with SHA-256 manifest. No original attachments or proof of audit.')
-    st.download_button('Download review package (.zip)',gateway.pack(s),f'grc-review-{today}.zip','application/zip')
+    st.caption('Export review package using the authenticated local CLI: review')

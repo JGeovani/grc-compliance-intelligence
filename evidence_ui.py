@@ -45,13 +45,9 @@ def render(gateway, snapshot, permissions):
             except (ValueError, OSError, sqlite3.Error, AccessDenied):
                 st.error("Integrity verification failed or access denied.")
         if "evidence_download" in permissions:
-            if st.button("Prepare verified download"):
-                try:
-                    meta, data = vault.prepare_download(selected)
-                    st.download_button("Download original bytes", data, file_name=meta["filename"], mime="application/octet-stream")
-                    st.caption("Custody records preparation, not proof that bytes were downloaded.")
-                except (ValueError, OSError, sqlite3.Error, AccessDenied):
-                    st.error("Download preparation failed or access denied.")
+            st.caption("Export verified original bytes using the authenticated local CLI: attachment.")
+            st.text("Attachment ID: " + selected)
+            st.caption("Stop the application before exporting. Custody records preparation, not proof of receipt.")
     if "audit" in permissions:
         if st.button("Verify custody chain"):
             try:

@@ -43,6 +43,7 @@ class AppTests(unittest.TestCase):
             with self.subTest(module=module):
                 self.at.sidebar.radio[0].set_value(module).run()
                 self.assertFalse(self.at.exception)
+                self.assertFalse(self.at.get("download_button"))
 
     def test_iso_coverage_workspace(self):
         self.at.run()
@@ -62,6 +63,8 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.at.exception)
         self.assertEqual(self.at.session_state["ai_report"]["engine"],"Regras determinísticas")
         self.assertEqual(len(self.at.session_state["ai_report"]["result"]["findings"]),2)
+        self.assertFalse(self.at.get("download_button"))
+        self.assertTrue(any("Copy analysis JSON" in c.value for c in self.at.caption))
 
     def test_evidence_vault_workspace(self):
         self.at.run()

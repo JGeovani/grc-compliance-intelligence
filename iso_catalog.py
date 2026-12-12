@@ -102,7 +102,7 @@ def render(snapshot, gateway, permissions):
         filtered = df if theme == "Todas" else df[df.theme == theme]
         st.dataframe(terminology.display_frame(filtered), hide_index=True)
         if "export" in permissions:
-            st.download_button("Export full catalog", gateway.csv(df), "catalogo-iso.csv", "text/csv")
+            st.caption("Export full catalog using the authenticated local CLI: catalog")
         if "write" not in permissions:
             return
         key = st.selectbox("Control to review", filtered.id.tolist())
@@ -139,7 +139,7 @@ def render(snapshot, gateway, permissions):
         df = requirement_view(snapshot)
         st.dataframe(terminology.display_frame(df), hide_index=True)
         if "export" in permissions:
-            st.download_button("Export detailed checklist", gateway.csv(df), "checklist-iso.csv", "text/csv")
+            st.caption("Export detailed checklist using the authenticated local CLI: checklist")
         if "write" not in permissions:
             return
         key = st.selectbox("Requirement to review", df.id.tolist())

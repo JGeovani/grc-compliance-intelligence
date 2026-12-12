@@ -129,25 +129,6 @@ def login_diagnostics(page, sockets, proc, private):
         print("BRS-A05 DOM diagnostics unavailable", flush=True)
 
 
-def media_observation(context, url, expected, port):
-    """Diagnostic only: distinguish matching bytes from denial/unknown.
-    Never print the URL, response body, cookie or token.
-    """
-    parsed = urlsplit(url)
-    if (parsed.scheme != "http" or parsed.hostname != HOST or
-            parsed.port != port or not parsed.path.startswith("/media/")):
-        return "INCONCLUSIVE_NON_MEDIA_URL"
-    try:
-        response = context.request.get(url, timeout=5000, max_redirects=0)
-        if response.status == 200 and response.body() == expected:
-            return "OBSERVED_ACCESS"
-        if response.status in (401, 403, 404, 410):
-            return "OBSERVED_DENIAL"
-        return "INCONCLUSIVE_RESPONSE"
-    except Exception:
-        return "INCONCLUSIVE_REQUEST"
-
-
 def run(work):
     from playwright.sync_api import expect, sync_playwright
 
@@ -241,8 +222,7 @@ for role in ("viewer", "analyst", "admin"):
             try:
                 viewer = browser.new_context()
                 analyst = browser.new_context()
-                admin = browser.new_context(accept_downloads=True)
-                anonymous = browser.new_context()
+                admin = browser.new_context()
                 page = viewer.new_page()
                 current = "BRS-A05"
                 sockets = {"opened": 0, "closed": 0}
@@ -364,20 +344,38 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
                 module(dp, "Audit Trail & Exports")
                 dp.get_by_role("button", name="Verify ISMS audit trail", exact=True).click()
                 expect(dp.get_by_text("Audit trail verified:", exact=False)).to_be_visible()
-                # Use the uniquely named document export in the audit workspace.
-                # Avoid racing a module transition with the previous Export CSV widget.
-                with dp.expect_download(timeout=30000) as download_info:
-                    dp.get_by_role("button", name="Export documents", exact=True).click()
-                download = download_info.value
-                data = download.path().read_bytes()
-                require(valid_documents_csv(download.suggested_filename, data))
-                # Deliberately separate diagnostics from blocking assertions.
-                # A matching response is an open access-control finding, not PASS.
-                before = media_observation(anonymous, download.url, data, port)
+                expect(dp.get_by_text("Authenticated local CLI exports only.", exact=False)).to_be_visible()
+                expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
+                # Visit the other protected export surfaces, including AI session JSON.
+                for name, ready_text in (
+                    ("Documents & Policies", "Create or Update Record"),
+                    ("ISO Coverage", "ISO 27001 Coverage — Catalog & Detailed Checklist"),
+                    ("Intelligence & Alerts", "AI Prompt Preparation"),
+                    ("GRC Assistant", "GRC Assistant — Evidence Analysis"),
+                ):
+                    module(dp, name)
+                    expect(dp.get_by_text(ready_text, exact=True)).to_be_visible()
+                    expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
+                dp.get_by_role("button", name="Analyze evidence", exact=True).click()
+                expect(dp.get_by_text("Copy analysis JSON from this authenticated session", exact=False)).to_be_visible()
+                expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
                 signout(dp)
-                after = media_observation(anonymous, download.url, data, port)
-                print("BRS-D01 anonymous prepared download: " + before, flush=True)
-                print("BRS-D02 post-logout prepared download: " + after, flush=True)
+                expect(dp.get_by_test_id("stDownloadButton")).to_have_count(0)
+                # No media URL exists to replay. Do not claim HTTP denial.
+                print("BRS-D01/D02: NOT_APPLICABLE_NO_PROTECTED_MEDIA (sampled UI; see static regression)", flush=True)
+                # Stop the disposable server before CLI login.
+                proc.terminate()
+                proc.wait(timeout=10)
+                with tempfile.TemporaryDirectory(prefix="grc-runtime-export-") as output:
+                    offline(work, dict(env, RUNTIME_PASSWORD=passwords["admin"], RUNTIME_OUTPUT=output), """
+import os
+from unittest.mock import patch
+import manage_exports
+with patch("getpass.getpass", return_value=os.environ["RUNTIME_PASSWORD"]):
+    manage_exports.main(["documents", "--username", "runtime-admin", "--out-dir", os.environ["RUNTIME_OUTPUT"]])
+""")
+                    exported = Path(output) / "documents.csv"
+                    require(valid_documents_csv(exported.name, exported.read_bytes()))
                 mark()
             finally:
                 browser.close()
@@ -387,14 +385,15 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
         print(f"Blocking runtime checks: {len(passed)}/{TOTAL} PASS; remaining not executed.", flush=True)
         return 1
     finally:
-        proc.terminate()
+        if proc.poll() is None:
+            proc.terminate()
         try:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait(timeout=10)
     print(f"Blocking runtime checks: {len(passed)}/{TOTAL} PASS", flush=True)
-    print("Diagnostic outcomes require review; this is not ASVS compliance.", flush=True)
+    print("Runtime samples and CLI positive control are not ASVS compliance.", flush=True)
     return 0 if len(passed) == TOTAL else 1
 
 

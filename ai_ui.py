@@ -4,7 +4,8 @@ import streamlit as st
 import ai_grc
 import terminology
 
-def render():
+def render(gateway):
+    gateway.require("ai")
     st.subheader("GRC Assistant — Evidence Analysis")
     st.warning("Versioned synthetic examples only. Suggestions do not establish compliance or modify controls, risks or evidence.")
     evidence_id=st.selectbox("Synthetic evidence",list(ai_grc.FIXTURES),
@@ -62,6 +63,7 @@ def render():
             st.rerun()
         except ValueError as exc:
             st.error(str(exc))
-    st.download_button("Export analysis JSON",json.dumps(report,ensure_ascii=False,indent=2),
-                       file_name="analysis-"+evidence_id+".json",mime="application/json")
-    st.caption("Report stays in session until export. It does not modify SQLite or constitute audit evidence.")
+    gateway.require("ai")
+    st.caption("Copy analysis JSON from this authenticated session into a local file named analysis-"+evidence_id+".json.")
+    st.code(json.dumps(report,ensure_ascii=False,indent=2), language="json")
+    st.caption("Report stays in session; no server media download or new persistence. It does not modify SQLite or constitute audit evidence.")
