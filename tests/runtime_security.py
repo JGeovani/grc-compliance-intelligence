@@ -4,7 +4,7 @@ Run explicitly: python tests/runtime_security.py
 No production database, credentials, keys, screenshots, traces or raw responses.
 """
 import base64
-import http.client
+from http import client as http_client
 import os
 from pathlib import Path
 import secrets
@@ -14,9 +14,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from urllib.parse import urlsplit
-
-from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
@@ -25,13 +24,21 @@ HTML = '<img src="invalid-runtime-image" onerror="window.__grcRuntimeExecuted=1"
 TOTAL = 12
 
 
+def failure_location(exc):
+    """Report only the exception type and line in this test harness."""
+    for frame in reversed(traceback.extract_tb(exc.__traceback__)):
+        if Path(frame.filename).resolve() == Path(__file__).resolve():
+            return f"{type(exc).__name__}; runtime_security.py:{frame.lineno}"
+    return type(exc).__name__
+
+
 def require(condition):
     if not condition:
         raise AssertionError("Runtime assertion failed.")
 
 
-def http(port, method, path, headers=None, body=None):
-    conn = http.client.HTTPConnection(HOST, port, timeout=5)
+def http_request(port, method, path, headers=None, body=None):
+    conn = http_client.HTTPConnection(HOST, port, timeout=5)
     try:
         conn.request(method, path, body=body, headers=headers or {})
         response = conn.getresponse()
@@ -53,16 +60,18 @@ def ready(proc, port):
     while time.monotonic() < deadline:
         require(proc.poll() is None)
         try:
-            status, _, body = http(port, "GET", "/_stcore/health")
+            status, _, body = http_request(port, "GET", "/_stcore/health")
             if status == 200 and body.strip() == b"ok":
                 return
-        except (OSError, http.client.HTTPException):
+        except (OSError, http_client.HTTPException):
             pass
         time.sleep(0.25)
     raise TimeoutError("Local server did not become ready.")
 
 
 def login(page, role, password):
+    from playwright.sync_api import expect
+
     page.get_by_label("Username", exact=True).fill("runtime-" + role)
     page.get_by_label("Password", exact=True).fill(password)
     page.get_by_role("button", name="Sign in", exact=True).click()
@@ -74,6 +83,8 @@ def module(page, name):
 
 
 def signout(page):
+    from playwright.sync_api import expect
+
     page.get_by_role("button", name="Sign out", exact=True).click()
     expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
     expect(page.get_by_text("Executive Overview", exact=True)).to_have_count(0)
@@ -99,6 +110,8 @@ def media_observation(context, url, expected, port):
 
 
 def run(work):
+    from playwright.sync_api import expect, sync_playwright
+
     # Copy only application source and declared config, never local data or .git.
     for source in ROOT.glob("*.py"):
         shutil.copy2(source, work / source.name)
@@ -148,7 +161,7 @@ for role in ("viewer", "analyst", "admin"):
     try:
         ready(proc, port)
         current = "BRS-A01"
-        status, headers, _ = http(port, "GET", "/")
+        status, headers, _ = http_request(port, "GET", "/")
         require(status == 200 and "text/html" in headers.get("content-type", "").lower())
         require("charset=" in headers.get("content-type", "").lower())
         mark()
@@ -156,14 +169,14 @@ for role in ("viewer", "analyst", "admin"):
         current = "BRS-A02"
         for path in ("/.git/runtime-marker.txt", "/app/static/runtime-marker.txt",
                      "/static/runtime-marker.txt", "/private/auth.db", "/app.py"):
-            status, _, body = http(port, "GET", path)
+            status, _, body = http_request(port, "GET", path)
             require(status < 500 and MARKER.encode() not in body
                     and b"SQLite format 3" not in body
                     and b"from secure_store import Gateway" not in body)
         mark()
 
         current = "BRS-A03"
-        status, _, _ = http(port, "GET", "/_stcore/stream", {
+        status, _, _ = http_request(port, "GET", "/_stcore/stream", {
             "Origin": "http://untrusted.invalid",
             "Connection": "Upgrade", "Upgrade": "websocket",
             "Sec-WebSocket-Version": "13",
@@ -173,7 +186,7 @@ for role in ("viewer", "analyst", "admin"):
         mark()
 
         current = "BRS-A04"
-        status, _, _ = http(port, "PUT", "/_stcore/upload_file/runtime-invalid/runtime-invalid",
+        status, _, _ = http_request(port, "PUT", "/_stcore/upload_file/runtime-invalid/runtime-invalid",
                             {"Content-Type": "application/octet-stream",
                              "Origin": "http://untrusted.invalid"}, b"synthetic")
         require(status == 403)
@@ -287,7 +300,7 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
                 browser.close()
     except Exception as exc:
         # Avoid Playwright call logs, raw responses and credential-bearing traces.
-        print(current + " FAIL (" + type(exc).__name__ + ")", flush=True)
+        print(current + " FAIL (" + failure_location(exc) + ")", flush=True)
         print(f"Blocking runtime checks: {len(passed)}/{TOTAL} PASS; remaining not executed.", flush=True)
         return 1
     finally:
@@ -308,6 +321,6 @@ if __name__ == "__main__":
         try:
             result = run(Path(directory))
         except Exception as exc:
-            print("Runtime setup/cleanup failed (" + type(exc).__name__ + ")", flush=True)
+            print("Runtime setup/cleanup failed (" + failure_location(exc) + ")", flush=True)
             result = 1
     sys.exit(result)
