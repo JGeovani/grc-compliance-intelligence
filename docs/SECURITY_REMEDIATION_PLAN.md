@@ -24,3 +24,7 @@ Revision 1, 2026-12-11. Derived from [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md) and [
 5. Publish final security acceptance report and release only after the release decision. No production claim; no merge or release performed by this assessment.
 
 Any decision to expose the app to a network, process real data or claim an ASVS level requires a new scope and evidence review. A local laboratory release may be considered with explicit limitations, but cannot be labeled ASVS compliant on this evidence.
+
+## G01/G06 verification implementation (2026-12-12)
+
+[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) adds a real-browser regression suite and manual criteria. G01/G06 remain open until execution evidence and diagnostic findings are reviewed. A green browser job does not resolve prepared-media authorization, TLS or other untested controls.

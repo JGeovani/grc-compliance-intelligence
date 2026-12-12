@@ -29,3 +29,7 @@ TM-07/TM-08: AI input/output restrictions, fixed loopback endpoint, consent, tim
 ## Acceptance gates
 
 22/22 reported manual SEM/ATI criteria; 127/127 automated tests at the implementation baseline. No-op/UI improvements require eight local regression criteria. General application acceptance, independent checkpoint retention, risk disposition and merge enforcement remain pending. Do not infer production readiness or formal ASVS certification.
+
+## Runtime verification follow-up
+
+[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) adds planned runtime evidence for SEC-01/02/04/06/07/09/13/15/17, with individual ASVS mappings and limitations. No internal control status or risk score changed before execution review.

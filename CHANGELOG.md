@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 — In development
+- BRS-001: add isolated real-browser and HTTP verification, 12 blocking checks, two media-access diagnostics, ten manual criteria and ASVS traceability. Execution evidence pending; no application/data changes.
 - ASVS-GA-001: versioned OWASP ASVS 5.0.0 gap assessment of all 70 L1 requirements and 31 selected higher-level requirements; SCTM-001 maps SEC-01–17; SRP-001 defines proposed remediation and release gates. No ASVS level claim.
 - Implement ATI-F01–ATI-F04: transactional no-op prevention after security checks, structured verified change viewer, UTC authentication timestamps and Integrity Scope presentation label. Preserve existing history and checkpoints; add regression tests and manual acceptance plan. Automated baseline `f4b90da`: 127/127 tests passed, all push/PR security jobs passed. Local manual regression acceptance pending.
 - SAR-ATI-001 Revision 2 (2026-12-11): reviewed nine technical evidence files, recorded archive SHA-256 and successful CRC/read check, verified structural checkpoint/CLI/CSV consistency and supplementary Git metadata. Original pre-change MATCH remains author-reported; independent HMAC authentication and external retention are not established.

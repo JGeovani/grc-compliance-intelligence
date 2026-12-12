@@ -175,3 +175,7 @@ ATI-F01–ATI-F04 remediation is submitted for review: validated no-op preventio
 ### OWASP ASVS Gap Assessment
 
 [ASVS-GA-001](docs/ASVS_GAP_ASSESSMENT.md) covers all 70 ASVS 5.0.0 L1 requirements and 31 selected higher-level requirements. [SCTM-001](docs/SECURITY_CONTROL_MATRIX.md) maps all 17 internal security requirements; [SRP-001](docs/SECURITY_REMEDIATION_PLAN.md) tracks residual gaps. First-party evidence review, not ASVS level attainment, independent testing or production approval. Local manual regression and release gates remain pending.
+
+### Browser & Runtime Security Verification
+
+[BRS-001](docs/acceptance/BRS_ACCEPTANCE_PLAN.md) adds a separate real Chromium/HTTP regression workflow with disposable accounts, data and keys. Twelve blocking checks, two nonblocking media-access diagnostics and ten manual criteria; results pending until execution. No existing data or application behavior changed.

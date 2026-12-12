@@ -85,3 +85,7 @@ ATI-F01–ATI-F04 remediation passed 127/127 automated tests and all security jo
 ## ASVS evidence review
 
 See [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md), [SCTM-001](SECURITY_CONTROL_MATRIX.md) and [SRP-001](SECURITY_REMEDIATION_PLAN.md). The scoped review does not establish ASVS compliance. No network deployment or real data processing is approved.
+
+## Browser and runtime verification
+
+[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) defines real-browser and HTTP checks in a disposable environment. Prepared media access diagnostics are not passing assertions; any observed access or inconclusive outcome requires review. No ASVS status promotion or deployment approval before evidence review.

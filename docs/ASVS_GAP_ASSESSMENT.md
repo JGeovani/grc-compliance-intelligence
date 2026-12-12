@@ -140,3 +140,7 @@ I = implementation supported by reviewed source/documentation and relevant test 
 - See [control traceability](SECURITY_CONTROL_MATRIX.md) and [remediation plan](SECURITY_REMEDIATION_PLAN.md). Reassess on changes to deployment, roles, sensitive data, dependencies, uploads or AI integration.
 
 **Disposition:** retain local-only synthetic scope. Do not claim ASVS L1 compliance; close or explicitly disposition applicable gaps, execute pending runtime tests and obtain release approval. Any network deployment requires a new threat model and security review.
+
+## Runtime evidence follow-up (2026-12-12)
+
+[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) maps automated and manual runtime checks to the versioned ASVS requirements, with explicit sample limitations. Execution evidence is pending. Revision 1 classifications and counts are unchanged; the new test implementation alone is not verification. G01/G06 remain open, including prepared-media lifecycle and TLS limitations.

@@ -1,0 +1,63 @@
+# Browser & Runtime Security Verification — BRS-001
+
+**Revision:** 1 | **Date:** 2026-12-12 | **Status:** implementation submitted; execution evidence pending.  
+Scope: local synthetic Streamlit application, real Chromium and HTTP/WebSocket requests. Related: [ASVS-GA-001](../ASVS_GAP_ASSESSMENT.md), G01/G06 in [SRP-001](../SECURITY_REMEDIATION_PLAN.md). This is first-party regression testing, not a penetration test or ASVS level assessment.
+
+## Automated verification
+
+Run `python tests/runtime_security.py` explicitly. The suite starts a separate server using the checked-in configuration, copies only Python source, config and synthetic demo fixtures into a temporary directory, overrides all four GRC paths, removes inherited GRC/Streamlit environment overrides, provisions random disposable accounts, and uses independent browser contexts. No existing database, key or checkpoint is opened. No Ollama call. Server logs, screenshots, traces, URLs containing media identifiers, cookies and raw response bodies are not published. Test-only Playwright dependency is separate from runtime requirements.
+
+| ID | Blocking criterion | Related ASVS 5.0.0 |
+|---|---|---|
+| BRS-A01 | Health ready; root HTML response has matching media type and charset | 4.1.1 (sample only) |
+| BRS-A02 | Selected static, source and database paths do not expose sentinel or database/source bytes | 13.4.1, 3.2.1 (sample only) |
+| BRS-A03 | Foreign-origin WebSocket upgrade rejected (403); normal browser session exercised by A05–A12 | 3.4.2, 3.5.1 (origin behavior, not full CORS/CSRF coverage) |
+| BRS-A04 | Tokenless upload PUT rejected (403) | 3.5.1, 3.5.3 (one route/method) |
+| BRS-A05 | Anonymous login gate; masked password; no ISMS initialization | 6.2.6, 8.2.1 |
+| BRS-A06 | Invalid credentials generic; valid viewer login; no URL query | 6.3.1, 14.2.1, 16.5.1 (sample only) |
+| BRS-A07 | Viewer read-only; no write, export, audit, AI or vault UI | 8.2.1, 8.3.1 |
+| BRS-A08 | Logout and reload return to login; dashboard absent | 7.4.1, 14.3.1 (visible UI only) |
+| BRS-A09 | Analyst write UI available; admin export/audit UI absent | 8.2.1 |
+| BRS-A10 | Synthetic HTML marker remains literal in record form; no matching image or script marker | 1.2.1, 3.2.2 (sample only) |
+| BRS-A11 | Offline account disable followed by rerun rejects prior session | 7.4.2 |
+| BRS-A12 | Admin verifies authenticated ISMS history and downloads synthetic CSV | 8.2.1, 16.4.2 (positive control) |
+
+Two **nonblocking diagnostic observations** are printed separately, not counted as PASS: BRS-D01 attempts the exact prepared media URL from an unrelated anonymous browser context; BRS-D02 repeats after admin logout. Matching bytes = OBSERVED_ACCESS, explicit HTTP denial/not found = OBSERVED_DENIAL, other result = INCONCLUSIVE. No URL or raw bytes are printed. OBSERVED_ACCESS is an open authorization/lifecycle finding (8.2.1, 8.2.2, 7.4.1); OBSERVED_DENIAL does not prove universal media authorization. Any inconclusive result requires manual follow-up. Green CI means the blocking assertions passed, not that diagnostics are acceptable. Release risk disposition is required. Previously delivered files cannot be revoked.
+
+A failed blocking check exits nonzero; subsequent checks are not executed and must not be reported as passed. Setup/cleanup failure is nonzero. The suite is deliberately not included in unittest discovery, so ordinary backend tests do not require a browser.
+
+## Local execution (Windows PowerShell)
+
+From a clean repository checkout with Python 3.12, stop any unnecessary local test servers. Existing application data need not be moved or reinitialized.
+
+```powershell
+py -3.12 -m venv .browser-venv
+.\.browser-venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-browser.txt
+.\.browser-venv\Scripts\python.exe -m playwright install chromium
+.\.browser-venv\Scripts\python.exe tests/runtime_security.py
+```
+
+Linux CI installs Chromium with system dependencies. Browser tooling is test-only; do not use it for untrusted browsing. Review its version and dependency security separately. The test uses a free ephemeral loopback port and terminates its child server in finally. Port contention, browser installation and environment failures are not security PASS results.
+
+## Manual acceptance (disposable instance only)
+
+Use a fresh disposable checkout/data directory with explicit GRC_DB_PATH, GRC_AUTH_DB_PATH, GRC_AUDIT_KEY_PATH and GRC_EVIDENCE_KEY_PATH; do not run destructive or revocation checks against existing accounts. Run automated suite first. For manual work use synthetic accounts and files, not the automated suite's temporary directory (it is removed after execution). Record date, commit, OS/browser and sanitized outcomes. Do not share raw network traces, cookies, keys, URLs, databases or evidence.
+
+| ID | Criterion | Evidence / expected outcome | ASVS 5.0.0 |
+|---|---|---|---|
+| BRS-M01 | Effective listener | Get-NetTCPConnection -State Listen -LocalPort 8501 (or chosen port); only loopback, no wildcard or external bind | 12.1.1 boundary only; no TLS claim |
+| BRS-M02 | Browser response headers | Inspect root, health, upload/download and WebSocket responses; record header names and sanitized values; note missing HSTS/Secure/WSS and cache behavior | 3.3.1, 3.4.1, 3.4.2, 4.1.1, 4.4.1 |
+| BRS-M03 | Cross-origin and method behavior | Review actual origin/preflight and upload method; compare allowed and rejected requests on disposable instance; no broad claim from A03/A04 | 3.5.1, 3.5.2, 3.5.3 |
+| BRS-M04 | Password entry | Paste and password-manager behavior, Unicode round trip, masked entry; no credentials captured | 6.2.6, 6.2.7, 6.2.8 |
+| BRS-M05 | Session lifecycle | Logout, back/reload, new login invalidates old session, idle/absolute expiry and account disable; inspect visible DOM/cache/storage without collecting tokens | 7.2.4, 7.4.1, 7.4.2, 14.3.1 |
+| BRS-M06 | Role and ownership | Separate viewer/analyst/admin sessions; synthetic attachment owned by one analyst not listed/verified by another; admin download positive | 8.2.1, 8.2.2, 8.3.1 |
+| BRS-M07 | Prepared media access | Review D01/D02 and repeat with synthetic vault download and review package; distinguish matching bytes, denial and inconclusive; record residual finding if accessible | 8.2.1, 8.2.2, 7.4.1 |
+| BRS-M08 | Safe rendering and errors | Inert text marker in record and audit viewer; malformed input and missing disposable key fail securely without internal details | 1.2.1, 3.2.2, 16.5.1, 16.5.3 |
+| BRS-M09 | Data minimization | Inspect selected response payloads and URLs for unnecessary fields or credential material; record only field categories, not values | 14.2.1, 15.3.1 |
+| BRS-M10 | Historical preservation | Verify existing ATI regression separately using its plan; no production data changes by BRS suite; preserve checkpoint and historical events | 16.4.2, 16.5.3 |
+
+All ten manual criteria are pending. Use PASS / FAIL / INCONCLUSIVE / NOT RUN, with rationale and evidence. A local boundary check does not satisfy TLS/HSTS requirements. No blanket ASVS status upgrades before actual evidence review. Browser behavior may differ across framework versions, OS and browsers.
+
+## Release decision
+
+Review exact commit's browser job, existing CI and security scans, diagnostic results, manual acceptance and G01/G06 residuals. No production exposure, real data processing, merge or release authorized by this plan. Runtime SCA remains separate from test-tool dependency governance. No branch rule is changed.

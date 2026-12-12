@@ -33,3 +33,6 @@ data/evidence.key*
 *.key
 checkpoint-*.json
 data/audit.key*
+
+# Disposable browser verification tooling
+.browser-venv/
