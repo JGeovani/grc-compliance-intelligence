@@ -28,3 +28,7 @@ Any decision to expose the app to a network, process real data or claim an ASVS 
 ## G01/G06 verification implementation (2026-12-12)
 
 [BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) adds a real-browser regression suite and manual criteria. G01/G06 remain open until execution evidence and diagnostic findings are reviewed. A green browser job does not resolve prepared-media authorization, TLS or other untested controls.
+
+## G06 release blocker — BRS-F01 (2026-12-12)
+
+Confirmed anonymous retrieval of the exact prepared synthetic CSV in three complete b273c89 browser runs. Do not merge/release v0.5 as accepted until the delivery boundary is remediated and verified. Review all download call sites, not only the observed CSV. Proposed architecture and acceptance criteria: [BRS-F01 remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md). The local synthetic-only restriction remains mandatory. No risk acceptance or application change in this review.

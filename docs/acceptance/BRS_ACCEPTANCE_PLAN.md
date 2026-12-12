@@ -1,6 +1,6 @@
 # Browser & Runtime Security Verification — BRS-001
 
-**Revision:** 1 | **Date:** 2026-12-12 | **Status:** implementation submitted; execution evidence pending.  
+**Revision:** 2 | **Date:** 2026-12-12 | **Status:** runtime evidence reviewed; BRS-F01 open; cross-platform regression and manual acceptance pending.  
 Scope: local synthetic Streamlit application, real Chromium and HTTP/WebSocket requests. Related: [ASVS-GA-001](../ASVS_GAP_ASSESSMENT.md), G01/G06 in [SRP-001](../SECURITY_REMEDIATION_PLAN.md). This is first-party regression testing, not a penetration test or ASVS level assessment.
 
 ## Automated verification
@@ -77,3 +77,16 @@ At commit `4504913786dcd04f3eec39b407a5787c98d8e4eb`, [push browser run](https:/
 ### BRS-F01 — prepared media authorization (OPEN)
 
 The successful Linux push run explicitly reported BRS-D01 OBSERVED_ACCESS and BRS-D02 OBSERVED_DENIAL. The unrelated anonymous context received the exact prepared synthetic CSV bytes before logout. This confirms an authorization gap for that tested media resource, not a claim about all downloads, real data or remote exploitability. Post-logout denial is a single observation and does not close the finding. Related ASVS 8.2.1, 8.2.2 and 7.4.1; G06 remains open. Proposed priority high for release disposition (not a CVSS score); retain local synthetic-only boundary. Investigate secure delivery architecture and add regression coverage before release; no risk acceptance granted. Do not publish raw media identifiers or bytes. No application changes in this triage commit.
+
+## Cross-platform execution review — baseline b273c89 (2026-12-12)
+
+| Event / platform | Blocking checks | D01 | D02 | Evidence |
+|---|---|---|---|---|
+| Push / Ubuntu 24.04 | 12/12 PASS | OBSERVED_ACCESS | OBSERVED_DENIAL | [Job 150727466888](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094960/job/150727466888) |
+| Push / Windows 2025 | 9/12 PASS; A10 FAIL at line 323; A11–A12 not run | NOT RUN | NOT RUN | [Job 150727467158](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094960/job/150727467158) |
+| PR / Ubuntu 24.04 | 12/12 PASS | OBSERVED_ACCESS | OBSERVED_DENIAL | [Job 150727481407](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099172/job/150727481407) |
+| PR / Windows 2025 | 12/12 PASS | OBSERVED_ACCESS | OBSERVED_DENIAL | [Job 150727481241](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099172/job/150727481241) |
+
+All four passed A05. Windows A10 failed at the Title value assertion in one run; a stale form during Streamlit rerun is a hypothesis, not a confirmed root cause. Scope the record selector and wait for the selected form with disabled ID and exact D01 value before asserting literal HTML and no execution. Add sanitized counts on failure. No assertion is removed and no retry converts a failed security assertion into PASS. The author's local Windows rerun remains pending. All four used Streamlit 1.68.0, Playwright 1.57.0 and Chromium 143.0.7499.4; Python 3.12.16 on Linux and 3.12.10 on Windows. [PR CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099115) passed 132 tests; [push CI](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094979), [push DevSecOps](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004094976) and [PR DevSecOps](https://github.com/JGeovani/grc-compliance-intelligence/actions/runs/49004099177) also completed successfully. These results apply to b273c89, not subsequent commits.
+
+BRS-F01 reproduced in all three completed A12 runs, including Windows. D02 denial observed in those same three runs; no inference about all resources or prior delivered bytes. Release remains blocked by the open finding, regardless of green blocking assertions. See [BRS-F01 remediation decision record](BRS_F01_REMEDIATION_PLAN.md). No application code, schema, existing data or keys changed in this review.

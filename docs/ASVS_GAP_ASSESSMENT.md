@@ -1,6 +1,6 @@
 # OWASP ASVS Gap Assessment — ASVS-GA-001
 
-**Revision:** 1 | **Date:** 2026-12-11 | **Assessment type:** first-party source/document/test evidence review  
+**Revision:** 2 | **Date:** 2026-12-12 | **Assessment type:** first-party source/document/test evidence review  
 **Target:** v0.5 development, PR #8; implementation baseline [f4b90da](https://github.com/JGeovani/grc-compliance-intelligence/commit/f4b90dac9642c29200cf971508fc3e71bfdadc42); reviewed documentation baseline [465c133](https://github.com/JGeovani/grc-compliance-intelligence/commit/465c133d9e86bb89269465d864708ea64fc1667f).  
 **Decision:** gap assessment completed for the defined scope; no ASVS level attainment or production approval.
 
@@ -16,9 +16,9 @@ I = implementation supported by reviewed source/documentation and relevant test 
 
 | Scope | I | P | G | U | NA | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| All L1 | 25 | 16 | 7 | 5 | 17 | 70 |
+| All L1 | 24 | 17 | 7 | 5 | 17 | 70 |
 | Selected L2/L3 | 9 | 19 | 3 | 0 | 0 | 31 |
-| Total reviewed | 34 | 35 | 10 | 5 | 17 | 101 |
+| Total reviewed | 33 | 36 | 10 | 5 | 17 | 101 |
 
 ## Level 1 — complete requirement inventory
 
@@ -70,9 +70,9 @@ I = implementation supported by reviewed source/documentation and relevant test 
 | v5.0.0-7.4.1 | 1 | I | Session invalidation | Logout and expiry checked server-side; test_revocation and test_session_idle_and_absolute | — |
 | v5.0.0-7.4.2 | 1 | I | Disabled account sessions | disable_user deletes sessions and principal checks enabled; test_revocation | — |
 | v5.0.0-8.1.1 | 1 | I | Authorization rules documented | SECURITY.md and EVIDENCE_SECURITY.md role and ownership matrices | — |
-| v5.0.0-8.2.1 | 1 | P | Function authorization | Gateway checks and UI gate tested; framework prepared-download lifecycle not independently verified | G06 |
-| v5.0.0-8.2.2 | 1 | P | Object authorization | Vault ownership and admin-only download tested; direct HTTP resource access not independently verified | G06 |
-| v5.0.0-8.3.1 | 1 | I | Server-side authorization | Gateway.require and EvidenceVault checks; viewer/analyst negative tests | — |
+| v5.0.0-8.2.1 | 1 | P | Function authorization | Gateway checks and UI gate tested; BRS-F01 confirms anonymous retrieval of a prepared synthetic CSV | G06 |
+| v5.0.0-8.2.2 | 1 | P | Object authorization | Vault ownership and admin preparation tested; BRS-F01 confirms missing authorization on the tested prepared CSV; vault media not yet tested | G06 |
+| v5.0.0-8.3.1 | 1 | P | Server-side authorization | Gateway and vault checks exist; BRS-F01 demonstrates incomplete enforcement at the media delivery boundary | G06 |
 | v5.0.0-9.1.1 | 1 | NA | Self-contained token integrity | Opaque server-side reference sessions; no JWT or self-contained session token | — |
 | v5.0.0-9.1.2 | 1 | NA | Self-contained token algorithms | No self-contained token feature | — |
 | v5.0.0-9.1.3 | 1 | NA | Token issuer keys | No self-contained token issuer or validation keys | — |
@@ -143,4 +143,4 @@ I = implementation supported by reviewed source/documentation and relevant test 
 
 ## Runtime evidence follow-up (2026-12-12)
 
-[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) maps automated and manual runtime checks to the versioned ASVS requirements, with explicit sample limitations. Execution evidence is pending. Revision 1 classifications and counts are unchanged; the new test implementation alone is not verification. G01/G06 remain open, including prepared-media lifecycle and TLS limitations.
+[BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) maps automated and manual runtime checks to the versioned ASVS requirements, with explicit sample limitations. Cross-platform evidence at b273c89: three complete 12/12 runs, one Windows 9/12 run (A10 failure); all four A05 passed. BRS-F01 reproduced in the three complete runs. Revision 2 retains 8.2.1 and 8.2.2 as P and changes 8.3.1 from I to P because authorization is incomplete at the delivery boundary. The three requirement meanings were checked against the versioned ASVS JSON. 7.4.1 remains I for server-side session invalidation; D02 denial is limited evidence, not universal revocation. No requirement is promoted based on these runs. G01/G06 remain open; release blocked by BRS-F01 pending remediation and verification. See [decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md).

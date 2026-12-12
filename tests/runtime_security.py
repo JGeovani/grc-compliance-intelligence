@@ -318,11 +318,35 @@ core.save("documents", row, core.DB, actor="runtime-admin", audit_required=True)
                 mark()
 
                 current = "BRS-A10"
-                ap.get_by_test_id("stSelectbox").first.locator("input").click()
+                record = ap.get_by_test_id("stSelectbox").filter(
+                    has=ap.get_by_text("Record", exact=True))
+                expect(record).to_have_count(1)
+                record.locator("input").click()
                 ap.get_by_role("option", name="D01", exact=True).click()
-                expect(ap.get_by_label("Title", exact=True)).to_have_value(HTML)
-                require(ap.evaluate("() => window.__grcRuntimeExecuted !== 1"))
-                expect(ap.locator('img[src="invalid-runtime-image"]')).to_have_count(0)
+                # The New form and selected-record form can briefly coexist
+                # during a Streamlit rerun. Bind to the existing-record form,
+                # identified by its disabled ID input, not the stale New form.
+                forms = ap.get_by_test_id("stForm")
+                selected_form = forms.filter(has=ap.locator("input:disabled").and_(
+                    ap.get_by_label("ID", exact=True)))
+                try:
+                    expect(selected_form).to_have_count(1, timeout=30000)
+                    expect(selected_form.get_by_label("ID", exact=True)).to_have_value("D01", timeout=30000)
+                    expect(selected_form.get_by_label("Title", exact=True)).to_have_value(HTML, timeout=30000)
+                    require(ap.evaluate("() => window.__grcRuntimeExecuted !== 1"))
+                    expect(ap.locator('img[src="invalid-runtime-image"]')).to_have_count(0)
+                except Exception:
+                    # Only counts and booleans; never print field contents.
+                    try:
+                        print("BRS-A10 diagnostics: forms=" + str(forms.count())
+                              + " selected_forms=" + str(selected_form.count())
+                              + " title_inputs=" + str(ap.get_by_label("Title", exact=True).count())
+                              + " matching_images=" + str(ap.locator('img[src="invalid-runtime-image"]').count())
+                              + " script_marker=" + str(ap.evaluate("() => window.__grcRuntimeExecuted === 1")),
+                              flush=True)
+                    except Exception:
+                        print("BRS-A10 DOM diagnostics unavailable", flush=True)
+                    raise
                 mark()
 
                 current = "BRS-A11"

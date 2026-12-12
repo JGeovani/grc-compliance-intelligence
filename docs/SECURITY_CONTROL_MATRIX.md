@@ -5,7 +5,7 @@ Revision 1, 2026-12-11. Source: [Threat Model](THREAT_MODEL.md), [ASVS-GA-001](A
 | Internal ID | Threat IDs | Control | Implementation | Test / evidence | Related ASVS v5.0.0 IDs | Status | Residual / limitation |
 |---|---|---|---|---|---|---|---|
 | SEC-01 | TM-01 | Anonymous gate | auth_ui.py; security.py; app.py | test_anonymous_gate; test_anonymous_no_database | v5.0.0-7.2.1, v5.0.0-8.3.1 | I | Local runtime general acceptance pending |
-| SEC-02 | TM-03,05,15 | Server-side RBAC | secure_store.py; security.py; evidence_vault.py | test_viewer_cannot_write_export_audit_or_ai; test_access_control_and_ownership | v5.0.0-8.1.1, v5.0.0-8.2.1, v5.0.0-8.2.2, v5.0.0-8.3.1 | P | Browser download lifecycle G06 |
+| SEC-02 | TM-03,05,15 | Server-side RBAC | secure_store.py; security.py; evidence_vault.py | test_viewer_cannot_write_export_audit_or_ai; test_access_control_and_ownership | v5.0.0-8.1.1, v5.0.0-8.2.1, v5.0.0-8.2.2, v5.0.0-8.3.1 | P | BRS-F01 confirmed prepared CSV authorization gap; G06 |
 | SEC-03 | TM-02 | No default credentials and password storage | security.py; manage_users.py | test_password_storage; test_unprovisioned_fails | v5.0.0-6.2.1, v5.0.0-6.3.2, v5.0.0-11.4.2 | I | Password change/denylist/MFA separately G02 |
 | SEC-04 | TM-06 | Session expiry and revocation | security.py; auth_ui.py | test_session_idle_and_absolute; test_revocation; test_new_login_revokes_previous; test_reset_revokes_sessions_and_preserves_role | v5.0.0-7.2.4, v5.0.0-7.4.1, v5.0.0-7.4.2, v5.0.0-7.3.1, v5.0.0-7.3.2 | I | Browser cleanup G06 |
 | SEC-05 | TM-04,12 | Attribution and atomic audit write | core.py; audit_trail.py; secure_store.py | test_analyst_write_actor_and_export_denied; test_atomic_rollback_if_chain_append_fails | v5.0.0-16.2.1, v5.0.0-16.5.3 | I | No independent non-repudiation |
@@ -33,3 +33,5 @@ TM-07/TM-08: AI input/output restrictions, fixed loopback endpoint, consent, tim
 ## Runtime verification follow-up
 
 [BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) adds planned runtime evidence for SEC-01/02/04/06/07/09/13/15/17, with individual ASVS mappings and limitations. No internal control status or risk score changed before execution review.
+
+Runtime review at b273c89: SEC-02 remains P; BRS-F01 reproduced on Linux and Windows. No risk score changes or approval. See [remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md).

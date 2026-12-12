@@ -89,3 +89,7 @@ See [ASVS-GA-001](ASVS_GAP_ASSESSMENT.md), [SCTM-001](SECURITY_CONTROL_MATRIX.md
 ## Browser and runtime verification
 
 [BRS-001](acceptance/BRS_ACCEPTANCE_PLAN.md) defines real-browser and HTTP checks in a disposable environment. Prepared media access diagnostics are not passing assertions; any observed access or inconclusive outcome requires review. No ASVS status promotion or deployment approval before evidence review.
+
+## Prepared media authorization — open release blocker
+
+BRS-F01 was reproduced in Linux and Windows CI: an unrelated anonymous browser context received the exact prepared synthetic CSV while the admin session was active. Do not use browser downloads for confidential data or expose this laboratory to a network. This is not evidence of access to real data or every media resource. [Remediation decision record](acceptance/BRS_F01_REMEDIATION_PLAN.md) defines alternatives and acceptance gates; the existing browser download workflow has not yet been replaced.

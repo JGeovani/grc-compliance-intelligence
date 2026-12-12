@@ -178,4 +178,4 @@ ATI-F01–ATI-F04 remediation is submitted for review: validated no-op preventio
 
 ### Browser & Runtime Security Verification
 
-[BRS-001](docs/acceptance/BRS_ACCEPTANCE_PLAN.md) adds a separate real Chromium/HTTP regression workflow with disposable accounts, data and keys. Twelve blocking checks, two nonblocking media-access diagnostics and ten manual criteria; results pending until execution. No existing data or application behavior changed.
+[BRS-001](docs/acceptance/BRS_ACCEPTANCE_PLAN.md) adds a separate real Chromium/HTTP regression workflow with disposable accounts, data and keys. Twelve blocking checks, two nonblocking media-access diagnostics and ten manual criteria. At b273c89, three Linux/Windows runs passed 12/12 and one Windows run stopped at A10 (9/12). BRS-F01 reproduced in all three complete runs: anonymous prepared CSV access. Release remains blocked; see [remediation decision record](docs/acceptance/BRS_F01_REMEDIATION_PLAN.md). Existing data and application behavior are unchanged by the test review.
